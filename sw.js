@@ -1,5 +1,5 @@
 /* KhataFlow service worker: offline-first app shell + Firebase SDK + fonts */
-const VERSION = 'kf-v8';
+const VERSION = 'kf-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './favicon.svg', './favicon-16.png', './favicon-32.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 /* the app cannot start without these two files, so keep them on the phone */
 const SDK = ['https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js'];
