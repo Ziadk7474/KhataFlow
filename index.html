@@ -10,7 +10,7 @@ window.KFC={def:'#2527E8',hex:function(){var h=g('kfac');return /^#[0-9a-f]{6}$/
   s.setProperty('--pr',h);s.setProperty('--on',con('#FFFFFF',h)>=2.6?'#FFFFFF':'#121215');s.setProperty('--pi',con(h,bg)>=3?h:'var(--tx)');s.setProperty('--nx',con(h,'#FFFFFF')>=3?h:'#121215')}};
 var t=g('kfth');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';H.dataset.theme=t;KFC.apply()})();
 </script>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
 <meta name="theme-color" content="#FFFFFF"><meta name="color-scheme" content="light dark"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link media="print" onload="this.media='all'" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap"><title>KhataFlow</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="KhataFlow"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>/* KhataFlow — one style sheet.
    One roundness: boxes 30px, controls fully round, icon holders are circles.
@@ -50,7 +50,7 @@ small{font-size:.68em;font-weight:600;letter-spacing:0;color:var(--t2)}
 /* ---------- press feel: sinks a little, leans to the finger, springs back ---------- */
 .kp-t{transition:scale .36s var(--sp),translate .42s var(--sp),background-color .2s}
 .kp-t.dn{transition:scale .11s ease-out,translate .05s linear,background-color .12s;scale:.965}
-.kp-t.dn.wide{scale:.985}
+.kp-t.dn.kp-w{scale:.985}
 
 /* ---------- top bar: no background, only name and buttons ---------- */
 header{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(var(--st) + 8px) var(--gut) 8px;pointer-events:none}
@@ -228,8 +228,9 @@ body[data-p=form]{padding-bottom:calc(158px + var(--sb))}
 .dk.pv .kf-ind,.dk.dg .kf-ind{scale:1.05 1.07}.dk.dg .kf-ind{transition:scale .2s}
 .fab{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--pr);color:var(--on);box-shadow:0 12px 24px -10px color-mix(in srgb,var(--pr) 75%,transparent);touch-action:none}
 .fab svg{width:25px;height:25px}.fab em{display:none}
-body.kbo #nav{visibility:hidden;pointer-events:none}body.kbo .sv{bottom:calc(10px + var(--kb,0px))}
-body.kbo[data-p=form]{padding-bottom:80px}
+/* the keyboard lies over the page: nothing moves, there is only more room to scroll below */
+body.kbo{padding-bottom:calc(var(--kb,0px) + 60px)}body.kbo[data-p=form]{padding-bottom:calc(var(--kb,0px) + 110px)}body.kbo #gsx{padding-bottom:calc(var(--kb,0px) + 20px)}
+dialog{transition:translate .26s var(--e)}
 
 /* ---------- sheets ---------- */
 dialog{--fld:var(--s1);position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:560px;max-height:min(92dvh,calc(100dvh - var(--st) - 14px));padding:22px 16px calc(18px + var(--sb));border:0;outline:0;border-radius:var(--r) var(--r) 0 0;background:var(--sf);color:var(--tx);overflow:hidden auto;overscroll-behavior:contain}
@@ -339,6 +340,9 @@ html.lk #lock,#lock.on{display:block}html.lk body{overflow:hidden}html.lk main,h
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 kbd{display:inline-block;padding:2px 7px;border-radius:8px;background:var(--s2);font:600 12px Inter,sans-serif}
 
+
+@media screen and (max-width:560px){.kst.kst{border-radius:var(--r);padding:22px 16px 20px}.kst.kst .kst-tw{overflow:visible}.kst.kst table{min-width:0;font-size:12px}.kst.kst th{padding:8px 3px;font-size:9.5px;letter-spacing:.02em}.kst.kst td{padding:9px 3px;overflow-wrap:anywhere}.kst.kst td:first-child,.kst.kst td.n{overflow-wrap:normal}.kst.kst td:first-child,.kst.kst th:first-child{padding-left:0}.kst.kst td:last-child,.kst.kst th:last-child{padding-right:0}.kst.kst td .cu{display:none}}
+@media screen and (max-width:390px){.kst.kst .kst-t{font-size:11px;text-wrap:balance}.kst.kst table{font-size:11px;letter-spacing:-.02em}.kst.kst th{font-size:9px}}
 </style>
 <style id="stm-css">/* ===== statement: simple and clean ===== */
 #out:empty{display:none}
@@ -362,7 +366,7 @@ kbd{display:inline-block;padding:2px 7px;border-radius:8px;background:var(--s2);
 @media(min-width:1024px){main[data-page=rep] #out{min-width:0}.kst{padding:40px 42px 30px;margin-top:0}}
 /* ===== print: only the statement, plain white paper ===== */
 @media print{
- @page{size:A4;margin:14mm 13mm 14mm;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#9CA3AF}@bottom-center{content:none}@bottom-left{content:none}}
+ @page{size:A4;margin:14mm 13mm 14mm;background:#fff;@bottom-right{content:counter(page) " / " counter(pages);font-size:8pt;color:#9CA3AF}@bottom-center{content:none}@bottom-left{content:none}}
  html,html body{background:#fff!important;background-image:none!important;padding:0!important;margin:0!important;min-height:0!important;height:auto!important;overflow:visible!important}
  html body::before,html body::after{display:none!important;content:none!important}
  #nav#nav,html body header,#toast#toast,#dupwarn,#gsx#gsx,.kfa,#dlg,#lock#lock,.noprint,#pend,.kf-gh{display:none!important}
@@ -537,10 +541,10 @@ const F=(l,x,r='',id='')=>`<div class="f"><div class="lb" style="display:flex;ju
 const _dd={},_df={};
 function dd(id,v,o,fn){_dd[id]={o,fn,v};const c=o.find(x=>x[0]===v)||o[0];return `<button type="button" class="fld dd" id="${id}" data-dd="${id}" aria-haspopup="listbox"><span>${esc(c[1])}</span>${ic('cv')}</button>`}
 const dPv=()=>'';
-function df(id,l,v,fn){_df[id]={v,fn};return F(l,`<div class="fld df"><input id="${id}" data-df="${id}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${dmy(v)}" placeholder="12.12 ya 12/12"><button type="button" data-cal="${id}" aria-label="Calendar">${ic('cal')}</button></div>`,`<span id="${id}-p">${dPv(v)}</span>`,id)}
+function df(id,l,v,fn){_df[id]={v,fn};return F(l,`<div class="fld df"><input id="${id}" data-df="${id}" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" value="${dmy(v)}" placeholder="dd/mm/yyyy"><button type="button" data-cal="${id}" aria-label="Calendar">${ic('cal')}</button></div>`,`<span id="${id}-p">${dPv(v)}</span>`,id)}
 function dfSet(id,v,quiet){const f=_df[id],e=$('#'+id),p=$('#'+id+'-p');if(!f)return;f.v=v;if(e)e.value=dmy(v);if(p)p.textContent=dPv(v);if(!quiet)f.fn(v)}
 function dfTry(e){const f=_df[e.dataset.df];if(!f||e.value===dmy(f.v))return true;const v=parseDate(e.value);if(v){dfSet(e.dataset.df,v);return true}
- toast('Tareekh samajh nahi aayi. Misal: 12.12 ya 12/12/2026');const b=e.closest('.fld');b.classList.remove('bad-s');void b.offsetWidth;b.classList.add('bad-s');dfSet(e.dataset.df,f.v,1);return false}
+ toast('Tareekh sahi nahi hai');const b=e.closest('.fld');b.classList.remove('bad-s');void b.offsetWidth;b.classList.add('bad-s');dfSet(e.dataset.df,f.v,1);return false}
 function setDate(v){const e=$('#fdate');if(!e)return true;e.value=v;return dfTry(e)}
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.df){const i=e.target;closePop();setTimeout(()=>{if(document.activeElement===i)i.select()},0)}});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.df;if(!k)return;const v=parseDate(e.target.value),p=$('#'+k+'-p');if(p)p.textContent=v?dNice(v):'…'});
@@ -552,7 +556,7 @@ function openPop(an,box,build,o={}){closePop();let p=$('#pop');const host=$('#dl
   p.addEventListener('mousedown',e=>{if(!e.target.matches('input'))e.preventDefault()});
   p.addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(b&&PO&&PO.pick){const f=PO.pick,i=+b.dataset.ix;closePop();f(i)}})}
  if(p.parentNode!==host)host.append(p);PO={an,box,o,pick:o.pick};p.innerHTML=build();p.classList.remove('in','up');try{p.showPopover()}catch(e){}p.style.display='block';placePop();p.classList.add('in');box.classList.add('op');const c=p.querySelector('.cu');if(c)p.scrollTop=Math.max(0,c.offsetTop-90)}
-function placePop(){if(!PO)return;const p=$('#pop');if(!p){PO=null;return}const r=PO.box.getBoundingClientRect(),v=window.visualViewport,vh=v?v.height+v.offsetTop:innerHeight,vw=document.documentElement.clientWidth;if(!PO.box.isConnected||r.bottom<0||r.top>vh)return closePop();
+function placePop(){if(!PO)return;const p=$('#pop');if(!p){PO=null;return}const r=PO.box.getBoundingClientRect(),vh=window.kbTop?kbTop():innerHeight,vw=document.documentElement.clientWidth;if(!PO.box.isConnected||r.bottom<0||r.top>vh)return closePop();
  const w=Math.min(vw-24,PO.o.w||Math.max(r.width,190)),bl=vh-r.bottom-14,ab=r.top-14,h=PO.o.h||Math.min(330,p.scrollHeight),up=bl<Math.min(h,210)&&ab>bl;p.style.width=w+'px';p.style.maxHeight=Math.max(120,Math.min(h+12,up?ab:bl))+'px';
  p.style.left=Math.max(12,Math.min(vw-w-12,PO.o.w?r.right-w:r.left))+'px';p.style.top=up?'auto':r.bottom+6+'px';p.style.bottom=up?innerHeight-r.top+6+'px':'auto';p.classList.toggle('up',up)}
 function closePop(){if(!PO)return false;const p=$('#pop');PO.box.classList.remove('op');PO=null;if(p){try{p.hidePopover()}catch(e){}p.style.display='none';p.classList.remove('in')}return true}
@@ -887,6 +891,7 @@ const dNoteH=()=>FM.date!==today()&&!FM.edit?`<div class="hint" style="display:f
 function dNote(){const e=$('#dnote');if(e)e.innerHTML=dNoteH()}
 /* ---------- reports ---------- */
 const RP=[['m','Is mahine'],['t','Aaj'],['w','Is hafte'],['pm','Pichla mahina'],['y','Is saal'],['a','Poori history'],['c','Apni tareekh']];
+{const _r=runRep;runRep=function(){const r=_r.apply(this,arguments);document.querySelectorAll('#out .kst td.n').forEach(td=>td.innerHTML=td.innerHTML.replace(/AED /g,'<span class="cu">AED </span>'));return r}}
 function repLive(){const o=$('#out');if(R.shown)runRep();else if(o)o.innerHTML=''}
 function repPick(id){R.cid=id;R.shown=id?1:0;draw();if(id)window.scrollTo({top:0,behavior:'smooth'})}
 function rep(){if(FM.rc){R.cid=FM.rc;FM.rc=null;R.shown=1}if(!R.from&&R.p!=='c')rng();const pk="this.dataset.t='';this.select();pickList(this,1,c=>repPick(c.id))",ch=k=>v=>{R[k]=v;R.p='c';const d=_dd.rpp;if(d){d.v='c';const s=$('#rpp span');if(s)s.textContent='Apni tareekh'}repLive()};
@@ -909,7 +914,7 @@ function metaC(){const m=document.querySelector('meta[name=theme-color]');if(m)m
 /* ===== sheets ===== */
 const dlg=$('#dlg'),rdm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 const sht=(t,s='')=>`<div class="sht"><div><h3>${t}</h3>${s?`<div class="mut">${s}</div>`:''}</div><button type="button" class="ib" aria-label="Band karein" onclick="closeSheet()">${ic('x')}</button></div>`;
-function sheet(h){closePop();const lk=$('#lock');if(dlg.contains(lk))document.body.append(lk);const y=dlg.scrollTop,o=dlg.open&&!dlg.classList.contains('out');dlg.innerHTML=h;if(o)dlg.scrollTop=y;else dlg.showModal()}
+function sheet(h){closePop();window.kbFree&&kbFree();const lk=$('#lock');if(dlg.contains(lk))document.body.append(lk);const y=dlg.scrollTop,o=dlg.open&&!dlg.classList.contains('out');dlg.innerHTML=h;if(o)dlg.scrollTop=y;else dlg.showModal()}
 function closeSheet(){if(dlg.open)dlg.close()}
 dlg.addEventListener('close',()=>{closePop();if((page==='set'||page==='noti')&&!reopen)setTimeout(draw,0)});
 function bizSheet(){sheet(`${sht('Business','Statement aur messages ke liye')}<div style="display:flex;align-items:center;gap:14px"><i class="ci" id="lg-p" style="width:60px;height:60px;overflow:hidden;font-size:22px">${S.logo?`<img src="${S.logo}" alt="" style="width:100%;height:100%;object-fit:contain">`:ini({name:S.name||'K'})}</i><button type="button" class="b s" onclick="$('#lgf').click()">Logo chunein</button><input id="lgf" type="file" accept="image/*" hidden onchange="logo(this)"></div><div>${F('Business ka naam',`<input class="fld" id="sn" value="${esc(S.name)}">`,'','sn')}${F('Business phone',`<input class="fld" id="sp" inputmode="tel" value="${esc(S.phone)}">`,'','sp')}${F('Country code',`<input class="fld" id="sc" inputmode="numeric" value="${esc(S.cc)}">`,'','sc')}</div><button class="b p w" onclick="saveS()">Mehfooz karein</button>`)}
@@ -984,9 +989,9 @@ let le=null,lt=0;addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.t
 /* ---------- press: sinks a little and leans to the finger ---------- */
 const TAP='button,a,.tile[onclick],.row[role=button],[role=button]',NOT='.seg,.sw,#nav .dk,#lock,#pop,.qa,.sws,.cp-a,.cp-h,.op-i';let pr=null;
 addEventListener('pointerdown',e=>{if(e.button>0||rdm())return;const t=e.target.closest(TAP);if(!t||t.disabled||t.closest(NOT)||t.matches('.hero [role=button]'))return;const w=t.offsetWidth>240;
- pr={t,x:e.clientX,y:e.clientY,id:e.pointerId,m:w?3:5,go:0};pr.h=setTimeout(()=>on(),e.pointerType==='touch'?45:0);const me=pr,on=()=>{if(me.go)return;me.go=1;clearTimeout(t._pt);t.classList.add('kp-t');t.classList.toggle('wide',w);requestAnimationFrame(()=>{if(!me.end||me.tap)t.classList.add('dn')})};pr.on=on},{passive:true,capture:true});
+ pr={t,x:e.clientX,y:e.clientY,id:e.pointerId,m:w?3:5,go:0};pr.h=setTimeout(()=>on(),e.pointerType==='touch'?45:0);const me=pr,on=()=>{if(me.go)return;me.go=1;clearTimeout(t._pt);t.classList.add('kp-t');t.classList.toggle('kp-w',w);requestAnimationFrame(()=>{if(!me.end||me.tap)t.classList.add('dn')})};pr.on=on},{passive:true,capture:true});
 addEventListener('pointermove',e=>{if(!pr||e.pointerId!==pr.id||!pr.go)return;const c=(d)=>pr.m*Math.tanh(d/60);pr.t.style.translate=`${c(e.clientX-pr.x).toFixed(1)}px ${c(e.clientY-pr.y).toFixed(1)}px`},{passive:true,capture:true});
-const rel=e=>{if(!pr||e.pointerId!==pr.id)return;const p=pr,t=p.t;pr=null;p.end=1;clearTimeout(p.h);if(!p.go){if(e.type==='pointercancel')return;p.tap=1;p.on()}setTimeout(()=>{t.classList.remove('dn');t.style.translate='';t._pt=setTimeout(()=>t.classList.remove('kp-t','wide'),460)},p.tap?90:0)};
+const rel=e=>{if(!pr||e.pointerId!==pr.id)return;const p=pr,t=p.t;pr=null;p.end=1;clearTimeout(p.h);if(!p.go){if(e.type==='pointercancel')return;p.tap=1;p.on()}setTimeout(()=>{t.classList.remove('dn');t.style.translate='';t._pt=setTimeout(()=>t.classList.remove('kp-t','kp-w'),460)},p.tap?90:0)};
 addEventListener('pointerup',rel,true);addEventListener('pointercancel',rel,true);
 
 /* ---------- quick actions: slide over them, let go on the one you want ---------- */
@@ -1030,7 +1035,7 @@ const _dr=draw;draw=function(){const k0=window._lk,p0=page;closePop();const r=_d
 
 /* ---------- sheets: X, tap outside, or drag down ---------- */
 const _cl=HTMLDialogElement.prototype.close;
-HTMLDialogElement.prototype.close=function(rv){const d=this;if(d===dlg&&d.contains($('#lock'))&&H.classList.contains('lk'))return;if(d!==dlg||!d.open||d._now||d.classList.contains('out')||rdm())return _cl.call(d,rv);const tk=d._ct=(d._ct||0)+1;d.classList.add('out');if(history.state&&history.state.dlg){skipPop=1;history.back()}let done=0;
+HTMLDialogElement.prototype.close=function(rv){const d=this;if(d===dlg&&d.contains($('#lock'))&&H.classList.contains('lk'))return;if(d!==dlg||!d.open||d._now||d.classList.contains('out')||rdm())return _cl.call(d,rv);const tk=d._ct=(d._ct||0)+1;d.classList.add('out');d.style.translate='';if(history.state&&history.state.dlg){skipPop=1;history.back()}let done=0;
  const fin=()=>{if(done||d._ct!==tk)return;done=1;d.removeEventListener('animationend',on);clearTimeout(tm);d.classList.remove('out');d.style.transform='';d.style.removeProperty('--bo');if(d.open)_cl.call(d,rv)},on=e=>{if(e.target===d&&(e.animationName==='sheetout'||e.animationName==='popout'))fin()};d.addEventListener('animationend',on);const tm=setTimeout(fin,360)};
 dlg.addEventListener('cancel',e=>{e.preventDefault();if(!$('#lock').classList.contains('on')&&!closePop())closeSheet()});
 let dn0=null;dlg.addEventListener('pointerdown',e=>dn0=e.target);dlg.addEventListener('click',e=>{if(e.target!==dlg||dn0!==dlg)return;const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeSheet()});
@@ -1051,9 +1056,25 @@ let lm='';const mo=new MutationObserver(()=>{sync();const t=msg.className==='e'?
 
 /* ---------- header, keyboard ---------- */
 const hd=$('header');let hq=0;const hs=()=>{hq=0;hd.classList.toggle('kf-scr',scrollY>8)};addEventListener('scroll',()=>{if(!hq)hq=requestAnimationFrame(hs)},{passive:true});hs();
-const vv=window.visualViewport,B=document.body;let mx=Math.max(innerHeight,vv?vv.height:0),kq=0;const isF=e=>e&&e.isConnected&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|file|hidden)$/.test(e.type);
-const kb=()=>{kq=0;const h=vv?vv.height:innerHeight;if(h>mx)mx=h;const f=isF(document.activeElement),k=vv&&vv.scale<=1.01?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;H.style.setProperty('--kb',(k>80?k:0)+'px');const o=f&&h<mx-140;if(B.classList.contains('kbo')!==o){B.classList.toggle('kbo',o);if(o&&!document.activeElement.closest('#lock'))document.activeElement.scrollIntoView({block:document.activeElement.matches('#fc-search,#rc-search')?'start':'nearest'})}},qk=()=>{if(!kq)kq=requestAnimationFrame(kb)};
-if(vv){vv.addEventListener('resize',qk);vv.addEventListener('scroll',qk)}addEventListener('resize',qk);addEventListener('orientationchange',()=>{mx=0;setTimeout(qk,400)});document.addEventListener('focusin',()=>setTimeout(qk,250));document.addEventListener('focusout',()=>setTimeout(qk,120));addEventListener('pageshow',qk);
+/* The keyboard slides over the page. Its height comes from the phone (Android app), from Chrome, or from the last time;
+   the page stays still and only glides when the box being typed in would be under the keyboard. */
+const B=document.body,vv=window.visualViewport,isF=e=>e&&e.isConnected&&/^(INPUT|TEXTAREA)$/.test(e.tagName)&&!/^(checkbox|radio|file|hidden)$/.test(e.type)&&e.inputMode!=='none',coarse=matchMedia('(pointer:coarse)'),VK=!window.KFNative&&navigator.virtualKeyboard;
+let K=0,kt=0,kend=0;const kk=()=>'kfkb'+innerWidth,kGuess=()=>+ls(kk())||Math.round(Math.min(innerHeight*.42,340)),kTop=()=>vv&&vv.scale<=1.01&&innerHeight-vv.height>80?vv.height+vv.offsetTop:innerHeight-K;window.kbTop=kTop;
+if(VK)try{VK.overlaysContent=true}catch(e){}
+const sheetFit=f=>{if(wide())return;const h=dlg._h||(dlg._h=dlg.offsetHeight),top=innerHeight-h,vis=kTop()-top,room=kTop()-14;let up=0;if(vis<Math.min(h,230))up=Math.min(h,room)-vis;const cov=Math.max(0,h-vis-up);dlg.style.translate=up>0?`0 ${-up}px`:'';if(cov>0){dlg.style.height=h+'px';dlg.style.paddingBottom=cov+18+'px'}
+ const d=dlg.getBoundingClientRect(),r=f.getBoundingClientRect(),lo=r.bottom-d.top,max=vis+up-14;if(lo>max)dlg.scrollBy({top:lo-max+6,behavior:'smooth'});else if(r.top-d.top<12)dlg.scrollBy({top:r.top-d.top-40,behavior:'smooth'})};
+const sheetFree=()=>{dlg.style.translate='';if(dlg._h){dlg.style.height=dlg.style.paddingBottom='';dlg._h=0}};window.kbFree=sheetFree;
+const show=()=>{const f=document.activeElement;if(!isF(f)||f.closest('#lock')||!coarse.matches)return;clearTimeout(kend);H.style.setProperty('--kb',K+'px');B.classList.add('kbo');if(dlg.open&&dlg.contains(f))return sheetFit(f);if(f.closest('#gsx'))return;
+ const r=(f.closest('.fld,.am')||f).getBoundingClientRect(),room=f.closest('.pk-c')?210:14,lo=r.bottom+room-kTop();if(lo>0&&r.top-lo>60)scrollBy({top:lo,behavior:'smooth'});else if(lo>0||r.top<62)scrollBy({top:r.top-74,behavior:'smooth'});if(PO)requestAnimationFrame(placePop)};
+const hide=()=>{if(isF(document.activeElement)&&K)return;sheetFree();if(!B.classList.contains('kbo'))return;const st=getComputedStyle(B).paddingBottom;B.classList.remove('kbo');const m=Math.max(0,H.scrollHeight-innerHeight),y=scrollY;if(y>m+1){B.classList.add('kbo');scrollTo({top:m,behavior:'smooth'});kend=setTimeout(()=>{if(!isF(document.activeElement)||!K)B.classList.remove('kbo')},380)}};
+/* height in page pixels; 0 = closed */
+window.__kfKb=h=>{h=Math.round(h);if(h>120){if(h!==K){K=h;ls(kk(),h)}show()}else if(h<=0){K=0;hide()}};
+if(VK)VK.addEventListener('geometrychange',()=>__kfKb(VK.boundingRect.height));
+else if(vv&&!window.KFNative)vv.addEventListener('resize',()=>{if(!coarse.matches||vv.scale>1.01)return;const d=innerHeight-vv.height;if(d>120)__kfKb(d);else if(K&&d<40)__kfKb(0)});
+document.addEventListener('focusin',e=>{if(!isF(e.target)||!coarse.matches)return;clearTimeout(kt);if(dlg.contains(e.target)&&!B.classList.contains('kbo'))dlg._h=0;if(!K)K=kGuess();show();
+ if(window.KFNative&&KFNative.kbHeight)[260,520].forEach(t=>setTimeout(()=>{if(document.activeElement===e.target){const h=KFNative.kbHeight();if(h>120)__kfKb(h)}},t))});
+document.addEventListener('focusout',()=>{clearTimeout(kt);kt=setTimeout(()=>{if(!isF(document.activeElement)){K=0;hide()}},140)});
+dlg.addEventListener('close',sheetFree);addEventListener('orientationchange',()=>{K=0;document.activeElement&&isF(document.activeElement)&&document.activeElement.blur()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(ls('kfth'))return;H.dataset.theme=e.matches?'dark':'light';KFC.apply();metaC()});metaC();
 /* a new day while the app was in the background: fresh dates and day counts */
