@@ -3,11 +3,16 @@
 (function(){var H=document.documentElement,g=function(k){try{return localStorage.getItem(k)}catch(e){return null}};
 function lum(h){var f=function(i){var c=parseInt(h.substr(i,2),16)/255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4)};return .2126*f(1)+.7152*f(3)+.0722*f(5)}
 function con(a,b){a=lum(a);b=lum(b);return(Math.max(a,b)+.05)/(Math.min(a,b)+.05)}
+/* how different two colours look to the eye (OKLab), so a pill never melts into the bar behind it */
+function lab(h){var f=function(i){var c=parseInt(h.substr(i,2),16)/255;return c<=.04045?c/12.92:Math.pow((c+.055)/1.055,2.4)},r=f(1),g=f(3),b=f(5),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]}
+function far(a,b){a=lab(a);b=lab(b);return Math.sqrt(Math.pow(a[0]-b[0],2)+Math.pow(a[1]-b[1],2)+Math.pow(a[2]-b[2],2))}
 window.KFC={def:'#2527E8',hex:function(){var h=g('kfac');return /^#[0-9a-f]{6}$/i.test(h||'')?h:KFC.def},
  /* --pr is always the exact colour that was picked. Only the words on it switch between white and black, so they can be read.
-    --pi is for coloured words on the page: the same exact colour, or the normal text colour when it could not be read there */
+    words and icons on the page are always black, white or grey, never coloured; --lg is only the logo: the exact colour, or neutral when it could not be seen */
  apply:function(h){h=h||KFC.hex();var dk=H.dataset.theme==='dark',bg=dk?'#1A1A1E':'#FFFFFF',s=H.style;
-  s.setProperty('--pr',h);s.setProperty('--on',con('#FFFFFF',h)>=2.6?'#FFFFFF':'#121215');s.setProperty('--pi',con(h,bg)>=3?h:'var(--tx)');s.setProperty('--nx',con(h,'#FFFFFF')>=3?h:'#121215')}};
+  s.setProperty('--pr',h);s.setProperty('--on',con('#FFFFFF',h)>=2.6?'#FFFFFF':'#121215');s.setProperty('--lg',con(h,bg)>=1.5?h:'var(--tx)');s.setProperty('--lw',con(h,'#FFFFFF')>=1.5?h:'#121215');
+  /* bottom bar: the pill is the exact app colour (black or white only when it could not be seen on the bar), its words are white or black, whichever reads better */
+  var bar=dk?'#2B2C33':'#FFFFFF',pl=far(h,bar)>=.05?h:dk?'#FFFFFF':'#121215';s.setProperty('--pl',pl);s.setProperty('--po',con('#FFFFFF',pl)>=2.6?'#FFFFFF':'#121215')}};
 var t=g('kfth');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';H.dataset.theme=t;KFC.apply()})();
 </script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=overlays-content">
@@ -15,15 +20,15 @@ var t=g('kfth');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme:d
 <style>/* KhataFlow — one style sheet.
    One roundness: boxes 30px, controls fully round, icon holders are circles.
    One soft shadow; only the main colour card glows. No outlines. Every colour comes from --pr (the colour chosen in Settings). */
-:root{--pr:#2527E8;--on:#fff;--pi:#2527E8;
+:root{--pr:#2527E8;--on:#fff;--lg:#2527E8;
  --bg:#EDEEF3;--sf:#FBFBFD;--cd:linear-gradient(150deg,#FDFDFE,#F6F7FA);--s1:#ECEDF2;--s2:#ECEDF2;--s3:#DFE1E8;--tk:#E0E2E9;--tx:#0F1017;--t2:#666A7A;--t3:#7A7E8D;--ln:#EBECF1;
- --ok:#14805A;--bad:#CE3339;--nav:linear-gradient(180deg,#4B4D58,#3A3C46);--nt:#C2C4CE;--sh:2px 4px 12px rgba(0,0,0,.06);--r:30px;--fld:var(--s1);
+ --ok:#14805A;--bad:#CE3339;--nav:#fff;--nt:#72747E;--tl:15,16,23;--nsh:2px 6px 18px rgba(20,22,40,.10);--sh:2px 4px 12px rgba(0,0,0,.06);--r:30px;--fld:var(--s1);
  --hero:radial-gradient(75% 65% at 100% 0,rgba(255,255,255,.34),transparent 62%),linear-gradient(180deg,rgba(255,255,255,.15),transparent 42%),linear-gradient(155deg,color-mix(in oklab,var(--pr) 92%,#fff),var(--pr) 48%,color-mix(in oklab,var(--pr) 85%,#000));
  --glow:0 1px 0 rgba(255,255,255,.3) inset,0 30px 54px -22px color-mix(in srgb,var(--pr) 66%,transparent),0 12px 34px -12px color-mix(in srgb,var(--pr) 38%,transparent);
  --e:cubic-bezier(.22,1,.36,1);--sp:cubic-bezier(.34,1.45,.64,1);--gut:16px;
  --st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
 html[data-theme=dark]{--bg:#0C0C0F;--sf:#1B1B20;--cd:linear-gradient(150deg,#1F1F25,#18181C);--s1:#29292F;--s2:#29292F;--tk:#1B1B20;--s3:#33333A;--tx:#F3F3F6;--t2:#A9AAB4;--t3:#8C8D97;--ln:#27272C;
- --ok:#4CC795;--bad:#FF7A7E;--nav:linear-gradient(180deg,#34353D,#292A31);--nt:#A9ABB6;--sh:2px 4px 12px rgba(0,0,0,.3)}
+ --ok:#4CC795;--bad:#FF7A7E;--nav:linear-gradient(180deg,#303138,#27282E);--nt:#A9ABB6;--tl:255,255,255;--nsh:2px 4px 12px rgba(0,0,0,.3);--sh:2px 4px 12px rgba(0,0,0,.3)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--bg);overscroll-behavior-y:none}
@@ -74,7 +79,7 @@ main>*+*,.gc>*+*{margin-top:16px}.hh{padding:4px 2px 2px}.hh .g1{font-weight:600
 .pt>div{min-width:0;flex:1}.pt .mut{margin-top:2px}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:26px;margin:28px 4px 12px!important}.sh h3{font-size:19px;letter-spacing:-.03em}
 .sh+*{margin-top:0!important}
-.lnk{padding:6px 0;font-size:14px;font-weight:600;color:var(--pi)}
+.lnk{padding:6px 0;font-size:14px;font-weight:600;color:var(--tx)}
 .card{background:var(--cd);border-radius:var(--r);box-shadow:var(--sh);padding:4px 16px}
 .pnl{--fld:var(--s1);background:var(--cd);border-radius:var(--r);box-shadow:var(--sh);padding:18px}dialog .pnl{background:var(--s1);box-shadow:none;--fld:var(--s3)}
 .emp{padding:26px 12px;text-align:center;color:var(--t2);font-size:14px}
@@ -98,7 +103,7 @@ main>*+*,.gc>*+*{margin-top:16px}.hh{padding:4px 2px 2px}.hh .g1{font-weight:600
 .ci{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--s1);color:var(--tx);font-style:normal;font-size:15px;font-weight:650}
 .ci svg{width:19px;height:19px}
 dialog .pnl .ci{background:var(--sf)}html[data-theme=dark] dialog .pnl .ci{background:var(--s3)}
-.av{background:color-mix(in srgb,var(--pr) 13%,var(--sf));color:var(--pi)}dialog .pnl .av,.ch .av{background:color-mix(in srgb,var(--pr) 13%,var(--sf))}
+.av{background:var(--s2);color:var(--tx)}dialog .pnl .av,.ch .av{background:var(--s3)}
 .ci.a{background:var(--pr)!important;color:var(--on)}
 
 /* ---------- list rows ---------- */
@@ -191,7 +196,7 @@ html[data-theme=dark] #pop{background:#232329}
 .op-i{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 13px;border-radius:16px;text-align:left;font-size:15px;font-weight:500;content-visibility:auto;contain-intrinsic-size:auto 44px}
 .op-i span{min-width:0;overflow-wrap:anywhere;line-height:1.28}.op-i em{flex:none;font-style:normal;font-size:13px;color:var(--t2)}
 .op-i.ac,.op-i:active{background:var(--s1)}html[data-theme=dark] .op-i.ac{background:var(--s3)}
-.op-i.cu{font-weight:650;color:var(--pi)}.op-i.cu svg{width:17px;height:17px}
+.op-i.cu{font-weight:650;color:var(--tx)}.op-i.cu svg{width:17px;height:17px}
 .cal{width:300px;padding:6px;touch-action:none}
 .cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.cal-h button{height:36px}.cal-h .m{padding:0 12px;border-radius:999px;font-size:15px;font-weight:650}
 .cal-h .ib{width:36px;height:36px}
@@ -220,12 +225,14 @@ body[data-p=form]{padding-bottom:calc(158px + var(--sb))}
 
 /* ---------- bottom bar ---------- */
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));z-index:40;display:flex;align-items:center;gap:10px;width:min(calc(100% - 32px),440px);touch-action:none}
-.dk{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);height:62px;padding:5px;border-radius:999px;background:var(--nav);box-shadow:var(--sh);--i:0;touch-action:none}
+.dk{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,1fr);height:62px;padding:5px;border-radius:999px;background:var(--nav);box-shadow:var(--nsh);touch-action:none}
 .dk a{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--nt);font-size:10.5px;font-weight:600;letter-spacing:-.015em;transition:color .2s;touch-action:none}
-.dk a svg{width:21px;height:21px;transition:scale .36s var(--sp)}
-.dk a.on,.dk a.pk{color:var(--nx,#121215)}.dk.pv a.on:not(.pk),.dk.dg a.on:not(.pk){color:var(--nt)}.dk a.pk svg{scale:1.1}
-.kf-ind{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/4);border-radius:999px;background:#fff;transform:translate3d(var(--ix,calc(var(--i)*100%)),0,0);transition:transform .42s var(--e),scale .3s var(--sp),opacity .2s;will-change:transform}
-.dk.pv .kf-ind,.dk.dg .kf-ind{scale:1.05 1.07}.dk.dg .kf-ind{transition:scale .2s}
+.dk a svg{width:21px;height:21px}.dk a svg,.dk a span{transition:scale .22s var(--e)}.dk a.pr svg,.dk a.pr span{scale:.9}
+.dk a.on{color:var(--po);transition:color .16s .05s}.dk.dg a.on{color:var(--nt)}.dk.dg a.pk{color:var(--po)}
+/* the pill and its faint tail; ui3.js moves both */
+.kf-ind,.kf-tl{position:absolute;left:5px;top:5px;bottom:5px;width:calc((100% - 10px)/4);border-radius:999px;will-change:transform}
+.kf-ind{background:var(--pl);box-shadow:0 4px 10px -4px rgba(0,0,0,.22)}
+.kf-tl{opacity:0;background:linear-gradient(var(--td,90deg),rgba(var(--tl),0),rgba(var(--tl),.05))}
 .fab{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--pr);color:var(--on);box-shadow:0 12px 24px -10px color-mix(in srgb,var(--pr) 75%,transparent);touch-action:none}
 .fab svg{width:25px;height:25px}.fab em{display:none}
 /* the keyboard lies over the page: nothing moves, there is only more room to scroll below */
@@ -272,7 +279,7 @@ dialog .pnl .st+.st::before{background:var(--s3)}
 
 /* pending ledgers */
 /* no picture here: name and amount on one line, the story under it */
-.row.w{grid-template-columns:minmax(0,1fr) 40px;min-height:70px;gap:14px}.row.w+.row.w::before{left:0}.row.w .t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.row.w .t b:last-child{flex:none;font-size:15px}.row.w .ib{width:40px;height:40px;color:var(--pi);background:color-mix(in srgb,var(--pr) 11%,var(--sf))}
+.row.w{grid-template-columns:minmax(0,1fr) 40px;min-height:70px;gap:14px}.row.w+.row.w::before{left:0}.row.w .t{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.row.w .t b:last-child{flex:none;font-size:15px}.row.w .ib{width:40px;height:40px;color:var(--tx);background:var(--s2)}
 /* customer page */
 .ch{display:flex;align-items:center;gap:12px}.ch .ci{width:50px;height:50px;font-size:19px}.ch>div{flex:1;min-width:0}.ch h1{font-size:23px;overflow-wrap:anywhere}
 
@@ -289,7 +296,7 @@ dialog .pnl .st+.st::before{background:var(--s3)}
 #dupwarn:popover-open,#dupwarn.show{display:flex}
 .toast-action{flex:none;height:30px;margin:-4px -8px -4px 4px;padding:0 13px;border-radius:999px;background:var(--bg);color:var(--tx);font-size:13px;font-weight:650}
 .toast-bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:currentColor;opacity:.5;transform-origin:left;animation:tbar linear forwards}@keyframes tbar{to{transform:scaleX(0)}}
-.pend{padding:14px 16px;background:var(--s1);box-shadow:none}.pend .row{display:flex;justify-content:space-between;min-height:0;padding:7px 0;font-size:14px}.pend .row+.row::before{display:none}.pend a{color:var(--pi);font-weight:600}
+.pend{padding:14px 16px;background:var(--s1);box-shadow:none}.pend .row{display:flex;justify-content:space-between;min-height:0;padding:7px 0;font-size:14px}.pend .row+.row::before{display:none}.pend a{color:var(--tx);font-weight:600}
 .kfa{position:fixed;inset:0;width:100%;height:100%;margin:0;border:0;color:var(--tx);z-index:90;display:grid;place-items:center;padding:24px;background:rgba(10,10,14,.42);animation:bin .22s}.kfa.out{animation:bout .2s both}
 .kfa-c{width:min(100%,340px);padding:22px 18px 16px;border-radius:var(--r);background:var(--sf);text-align:center;animation:pop .3s var(--e)}@keyframes pop{from{opacity:0;transform:scale(.95)}}
 .kfa-c>*+*{margin-top:12px}.kfa-c .ci{margin:0 auto;background:color-mix(in srgb,var(--bad) 12%,var(--sf));color:var(--bad)}
@@ -300,7 +307,7 @@ dialog .pnl .st+.st::before{background:var(--s3)}
 html.lk #lock,#lock.on{display:block}html.lk body{overflow:hidden}html.lk main,html.lk header,html.lk #nav{visibility:hidden}
 #lock.out{opacity:0;transition:opacity .2s;pointer-events:none}
 .lk-panel{position:absolute;left:0;right:0;top:var(--lk-top,0);height:var(--lk-height,100dvh);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + var(--st)) 24px calc(18px + var(--sb))}
-.lk-logo{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:var(--sh)}.lk-logo svg{width:36px;height:36px}
+.lk-logo{--lg:var(--lw);width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:var(--sh)}.lk-logo svg{width:36px;height:36px}
 #lock h3{margin-top:14px;font-size:22px;font-weight:700}#lk-sub{margin-top:3px;font-size:14px;opacity:.85}
 .lk-dots{display:flex;gap:14px;height:14px;margin-top:22px}.lk-dots i{width:13px;height:13px;border-radius:50%;background:currentColor;opacity:.28;transition:opacity .12s,scale .22s var(--sp)}.lk-dots i.f{opacity:1;scale:1.15}
 .lk-dots.shake{animation:shk .4s}
@@ -324,25 +331,31 @@ html.lk #lock,#lock.on{display:block}html.lk body{overflow:hidden}html.lk main,h
  body,body[data-p=form]{padding:0 0 40px 232px}.hero{margin-bottom:0}.big{font-size:42px}
  header{padding:18px 36px 8px;justify-content:flex-end}header .brand{display:none}main{padding:0 36px;max-width:1180px}
  #gsb{width:300px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 15px}.gsl{display:block;font-size:14px;color:var(--t2)}
- #nav{left:16px;top:16px;bottom:16px;width:200px;transform:none;flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;padding:72px 12px 12px;border-radius:var(--r);background:var(--nav)}
- #nav::before{content:"KhataFlow";position:absolute;left:24px;top:26px;color:#fff;font-size:18px;font-weight:700;letter-spacing:-.025em}
+ #nav{left:16px;top:16px;bottom:16px;width:200px;transform:none;flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;padding:72px 12px 12px;border-radius:var(--r);background:var(--nav);box-shadow:var(--nsh)}
+ #nav::before{content:"KhataFlow";position:absolute;left:24px;top:26px;color:var(--tx);font-size:18px;font-weight:700;letter-spacing:-.025em}
  .dk{flex:none;grid-template-columns:1fr;height:auto;padding:0;background:none;box-shadow:none;border-radius:0}
  .dk a{flex-direction:row;justify-content:flex-start;gap:12px;height:44px;margin-bottom:4px;padding:0 14px;font-size:14px}
- .dk a:hover:not(.on){color:#fff}
- .kf-ind{left:0;top:0;bottom:auto;width:100%;height:44px;transform:translate3d(0,calc(var(--i)*48px),0)}
+ .dk a:hover:not(.on){color:var(--tx)}
+ .kf-ind,.kf-tl{left:0;top:0;bottom:auto;width:100%;height:44px}
  .fab{width:100%;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}.fab svg{width:18px;height:18px}.fab em{display:block;font-style:normal}
  .sv{position:static;width:100%;margin-top:14px!important}
  dialog{inset:0;margin:auto;height:fit-content;max-width:500px;border-radius:var(--r);padding:22px}dialog::before{display:none}
  dialog[open]{animation-name:pop}dialog.out{animation:popout .18s both}@keyframes popout{to{opacity:0;transform:scale(.97)}}
  button:focus-visible,a:focus-visible{background-color:var(--s3)}.b.p:focus-visible,.fab:focus-visible{background-color:var(--pr);scale:1.02}
 }
-@media(hover:hover) and (pointer:fine){.tile:hover,.sk:hover,.card.h:hover{box-shadow:2px 4px 16px rgba(0,0,0,.16)}.row[onclick]:hover b,.lnk:hover{color:var(--pi)}}
+@media(hover:hover) and (pointer:fine){.tile:hover,.sk:hover,.card.h:hover{box-shadow:2px 4px 16px rgba(0,0,0,.16)}.row[onclick]:hover b,.lnk:hover{color:var(--tx)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::backdrop{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 kbd{display:inline-block;padding:2px 7px;border-radius:8px;background:var(--s2);font:600 12px Inter,sans-serif}
 
 
 @media screen and (max-width:560px){.kst.kst{border-radius:var(--r);padding:22px 16px 20px}.kst.kst .kst-tw{overflow:visible}.kst.kst table{min-width:0;font-size:12px}.kst.kst th{padding:8px 3px;font-size:9.5px;letter-spacing:.02em}.kst.kst td{padding:9px 3px;overflow-wrap:anywhere}.kst.kst td:first-child,.kst.kst td.n{overflow-wrap:normal}.kst.kst td:first-child,.kst.kst th:first-child{padding-left:0}.kst.kst td:last-child,.kst.kst th:last-child{padding-right:0}.kst.kst td .cu{display:none}}
 @media screen and (max-width:390px){.kst.kst .kst-t{font-size:11px;text-wrap:balance}.kst.kst table{font-size:11px;letter-spacing:-.02em}.kst.kst th{font-size:9px}}
+
+/* ---------- a new version is ready ---------- */
+#upd{position:fixed;left:50%;top:calc(var(--st) + 10px);z-index:80;display:flex;align-items:center;gap:12px;width:min(calc(100% - 32px),440px);padding:10px 10px 10px 18px;border-radius:var(--r);background:var(--sf);color:var(--tx);box-shadow:2px 8px 28px rgba(0,0,0,.16);transform:translate3d(-50%,calc(-100% - var(--st) - 30px),0);visibility:hidden;transition:transform .45s var(--e),visibility 0s .45s}
+#upd.on{transform:translate3d(-50%,0,0);visibility:visible;transition:transform .5s var(--e)}
+#upd p{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.3}#upd small{display:block;margin-top:1px;font-size:12px;font-weight:450;color:var(--t2)}
+#upd .b{flex:none;height:42px;padding:0 18px;font-size:14px}#upd .b.p{background:var(--pr)}#upd .ib{flex:none;width:34px;height:34px;margin-left:-6px;background:none;box-shadow:none;color:var(--t2)}
 </style>
 <style id="stm-css">/* ===== statement: simple and clean ===== */
 #out:empty{display:none}
@@ -437,6 +450,7 @@ if(rd(K)){const bg=rd(BG);if(!rd(FORCE)&&bg!=null&&Date.now()-bg<lockDelay()*100
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
+const KF_BUILD=6,KF_VER='2.4';
 /* ===== KhataFlow screens and touch ===== */
 /* ---------- icons ---------- */
 const IC={
@@ -468,7 +482,7 @@ down:'<path d="M12 4v10.500M7.500 10.500l4.500 4.500 4.500-4.500M4.500 19.500h15
 cal:'<rect x="3.800" y="5" width="16.400" height="15.200" rx="2.800"/><path d="M8 3.200v3.600M16 3.200v3.600M4 10.200h16"/>',
 clock:'<circle cx="12" cy="12" r="8.200"/><path d="M12 7.300V12l3.200 2"/>',
 wait:'<path d="M7 3.800h10M7 20.200h10M8 3.800c0 4.500 4 5.500 4 8.200s-4 3.700-4 8.200M16 3.800c0 4.500-4 5.500-4 8.200s4 3.700 4 8.200"/>',
-phone:'<rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M10.800 17.800h2.400"/>',batt:'<rect x="3" y="7.500" width="16" height="9" rx="2.300"/><path d="M21.500 10.800v2.400M6.300 10.500v3M9.300 10.500v3"/>',
+sync:'<path d="M19.500 12a7.500 7.500 0 0 1-13.200 4.900M4.500 12a7.500 7.500 0 0 1 13.200-4.900"/><path d="M18 3.500v3.800h-3.800M6 20.500v-3.800h3.800"/>',phone:'<rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M10.800 17.800h2.400"/>',batt:'<rect x="3" y="7.500" width="16" height="9" rx="2.300"/><path d="M21.500 10.800v2.400M6.300 10.500v3M9.300 10.500v3"/>',
 print:'<path d="M7 8.500V4h10v4.500M7 16.500H5.200a1.700 1.700 0 0 1-1.700-1.700v-4.600a1.700 1.700 0 0 1 1.700-1.700h13.600a1.700 1.700 0 0 1 1.700 1.700v4.600a1.700 1.700 0 0 1-1.700 1.700H17"/><rect x="7" y="13.500" width="10" height="6.700" rx="1"/>',
 star:'<path d="M12 4.200v2.500M12 17.300v2.500M4.200 12h2.500M17.300 12h2.500"/><circle cx="12" cy="12" r="3.600"/>',
 warn:'<path d="M12 4.500 20.800 19.500H3.200zM12 10.500v4M12 17h.01"/>',lockk:'<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.200 10.500V8a3.800 3.800 0 0 1 7.600 0v2.500"/>',eye:'<path d="M2.800 12S6 5.800 12 5.800 21.200 12 21.200 12 18 18.200 12 18.200 2.800 12 2.800 12z"/><circle cx="12" cy="12" r="2.800"/>',
@@ -476,7 +490,7 @@ del:'<path d="M9.2 5.500h9.300a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9.200L3.300 12z"/><
 fp:''};
 const ic=(k,z)=>k==='fp'?`<svg viewBox="0 0 192 192"${z?` width="${z}" height="${z}"`:''}><use href="#fp"/></svg>`:`<svg viewBox="0 0 24 24"${z?` width="${z}" height="${z}"`:''} fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
 const ci=(k,c='')=>`<i class="ci ${c}">${ic(k)}</i>`,ini=c=>esc((c.name||'?').trim()[0]||'?').toUpperCase(),av=c=>`<i class="ci av">${ini(c)}</i>`;
-const LOGO='<svg viewBox="226 270 572 540" aria-hidden="true"><path d="M512 790C436 722 336 698 248 708V318C344 308 446 336 512 404Z" fill="var(--pr)"/><path d="M512 790C588 722 688 698 776 708V318C680 308 578 336 512 404Z" fill="color-mix(in srgb,var(--pr) 48%,#fff)"/><path d="M300 598C372 500 446 656 512 556S650 440 724 508" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/><circle cx="724" cy="508" r="30" fill="var(--pr)" stroke="#fff" stroke-width="22"/></svg>';
+const LOGO='<svg viewBox="226 270 572 540" aria-hidden="true"><path d="M512 790C436 722 336 698 248 708V318C344 308 446 336 512 404Z" fill="var(--lg)"/><path d="M512 790C588 722 688 698 776 708V318C680 308 578 336 512 404Z" fill="color-mix(in srgb,var(--lg) 48%,#fff)"/><path d="M300 598C372 500 446 656 512 556S650 440 724 508" fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round"/><circle cx="724" cy="508" r="30" fill="var(--lg)" stroke="#fff" stroke-width="22"/></svg>';
 /* what a record is, shown by its icon */
 const PM={'Cash':'cash','Bank transfer':'bank','Card':'card','Cheque':'cheque','Other':'cash'},tIc=t=>t.type==='udhaar'?'bag':PM[t.payMethod]||'cash';
 /* ---------- numbers and words ---------- */
@@ -906,7 +920,7 @@ function set(){const on=KL.on(),dk=document.documentElement.dataset.theme==='dar
  return `${pt('Settings')}<div class="gg"><div class="gc"><button class="card h" style="display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:14px;width:100%;padding:16px;text-align:left" onclick="bizSheet()"><i class="ci a" style="width:56px;height:56px;font-size:21px;overflow:hidden${S.logo?';background:#fff!important':''}">${S.logo?`<img src="${S.logo}" alt="" style="width:100%;height:100%;object-fit:contain">`:ini({name:S.name||'K'})}</i><span><b style="font-size:16.5px;line-height:1.25;display:block">${esc(S.name||'Business ka naam likhein')}</b><span class="mut" style="display:block;margin-top:2px">${esc(S.phone||'Phone number nahi')}</span></span><span class="chv">${ic('next')}</span></button>
 <div class="sec">Notifications aur lock</div><div class="pnl l">${st('bell','Yaad dihani','',NC.on?`${NC.days} din · ${t12(NC.times[0])}`:'Off','notiSheet()')}${st('fp','App lock','',on?'On':'Off','lockSheet()')}</div>
 <div class="sec">Look aur feel</div><div class="pnl l">${st('moon','Dark mode','',sw(dk,'setDark(this)','Dark mode'))}${st('drop','App ka rang','',`<i class="sw-c"></i>${KFC.hex().toUpperCase()}`,'colSheet()')}${st('vib','Vibration','',sw(pf('kfh'),"pft('kfh',this)",'Vibration'))}</div></div>
-<div class="gc"><div class="sec">Hisaab aur data</div><div class="pnl l">${st('chat','Save ke baad WhatsApp','',sw(pf('kfsh'),"pft('kfsh',this)",'Save ke baad WhatsApp'))}${st('cloud','Cloud sync','','<span id="net" class="off">Offline</span>')}${window.KFNative?'':st('phone','App install karein','','','inst()')}${st('down','Backup download karein','','','backup()')}${st('up','Backup wapas lagayein','',"","$('#rf2').click()")}</div><input id="rf2" type="file" accept=".json" hidden onchange="restore(this)"></div></div>`}
+<div class="gc"><div class="sec">Hisaab aur data</div><div class="pnl l">${st('chat','Save ke baad WhatsApp','',sw(pf('kfsh'),"pft('kfsh',this)",'Save ke baad WhatsApp'))}${st('cloud','Cloud sync','','<span id="net" class="off">Offline</span>')}${window.KFNative?'':st('phone','App install karein','','','inst()')}${st('down','Backup download karein','','','backup()')}${st('up','Backup wapas lagayein','',"","$('#rf2').click()")}${st('sync','App version','',KF_VER,'updLook()')}</div><input id="rf2" type="file" accept=".json" hidden onchange="restore(this)"></div></div>`}
 function pft(k,b){ls(k,pf(k)?'0':'1');swSet(b,pf(k));hap('s')}
 function autoShare(id,t){if(pf('kfsh'))share(id,t,1)}
 function setDark(b){const H=document.documentElement,on=H.dataset.theme!=='dark',run=()=>{H.dataset.theme=on?'dark':'light';KFC.apply();metaC()};if(b)swSet(b,on);ls('kfth',on?'dark':'light');hap('s');setTimeout(()=>{if(document.startViewTransition&&!rdm())document.startViewTransition(run);else run()},b?160:0)}
@@ -1017,16 +1031,37 @@ const we=e=>{if(!sW||e.pointerId!==sW.id)return;const w=sW;sW=null;w.s.classList
 
 /* ---------- bottom bar ---------- */
 const nav=$('#nav'),TABK=['home','cust','rep','set'];
-window.navH=()=>`<div class="dk"><i class="kf-ind"></i>${[['home','home','Khata'],['cust','users','Customers'],['rep','doc','Reports'],['set','set','Settings']].map(([k,i,l])=>`<a href="#" data-k="${k}" onclick="tab('${k}');return false">${ic(i)}<span>${l}</span></a>`).join('')}</div><a href="#" class="fab" aria-label="Naya hisaab" onclick="go('form');return false">${ic('plus')}<em>Naya hisaab</em></a>`;
-const dk=()=>nav.querySelector('.dk'),tabs=()=>[...dk().querySelectorAll('a')],ind=()=>dk().querySelector('.kf-ind'),cur=()=>tabs().findIndex(a=>a.classList.contains('on')),wide=()=>innerWidth>=1024;
-const place=()=>{const d=dk();if(!d||nv)return;const k=cur(),i=ind();i.style.removeProperty('--ix');i.style.opacity=k<0?0:1;if(k>=0)d.style.setProperty('--i',k)};
+window.navH=()=>`<div class="dk"><i class="kf-tl"></i><i class="kf-ind"></i>${[['home','home','Khata'],['cust','users','Customers'],['rep','doc','Reports'],['set','set','Settings']].map(([k,i,l])=>`<a href="#" data-k="${k}" onclick="tab('${k}');return false">${ic(i)}<span>${l}</span></a>`).join('')}</div><a href="#" class="fab" aria-label="Naya hisaab" onclick="go('form');return false">${ic('plus')}<em>Naya hisaab</em></a>`;
+const dk=()=>nav.querySelector('.dk'),tabs=()=>[...dk().querySelectorAll('a')],ind=()=>dk().querySelector('.kf-ind'),tail=()=>dk().querySelector('.kf-tl'),cur=()=>tabs().findIndex(a=>a.classList.contains('on')),wide=()=>innerWidth>=1024;
+/* The pill runs on a spring (stiffness 325, damping 25), stretches on the way and settles; the faint tail follows on a softer one (138, 20).
+   The whole path is worked out first and given to the phone's screen thread, so it stays smooth while a page is being drawn. */
+const spr=(k,c)=>{const w=Math.sqrt(k),z=c/2/w,d=w*Math.sqrt(1-z*z);return t=>1-Math.exp(-z*w*t)*(Math.cos(d*t)+z*w/d*Math.sin(d*t))},S1=spr(325,25.2),S2=spr(138,20.1);
+const SQ=[[0,1,1],[.02,1.02,.99],[.053,1.156,.91],[.087,1.234,.867],[.12,1.291,.835],[.153,1.318,.819],[.187,1.264,.851],[.22,1.126,.931],[.253,1.009,.995],[.287,.955,1.027],[.32,.952,1.027],[.353,.971,1.016],[.387,.994,1.005],[.42,1.006,.995],[.487,1.006,.995],[.553,1,1],[9,1,1]];
+const sq=t=>{let i=1;while(i<SQ.length-1&&SQ[i][0]<t)i++;const a=SQ[i-1],b=SQ[i],f=(t-a[0])/(b[0]-a[0]);return[a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]};
+/* both ends of the bar are walls: the side that would go through stops 2px before the edge */
+const wall=(p,x)=>{const m=3/(ind().offsetWidth||80),L=Math.max(p+.5-x/2,-m),R=Math.min(p+.5+x/2,4+m);return[(L+R)/2-.5,R-L]};
+const tf=(p,x=1,y=1)=>{if(!wide())[p,x]=wall(p,x);return wide()?`translate3d(0,${(p*48).toFixed(2)}px,0) scale(${(1+(y-1)*.12).toFixed(4)},${(1+(x-1)*.5).toFixed(4)})`:`translate3d(${(p*100).toFixed(2)}%,0,0) scale(${x.toFixed(4)},${y.toFixed(4)})`};
+let nv=null,at=null,run=null,pend=null,pT=0;
+const now=()=>{if(!run)return[at||0,1,1];const t=(performance.now()-run.s)/1000;return t>run.d?[run.to,1,1]:run.f(t)};
+const stop=()=>{if(run){run.a.forEach(x=>x.cancel());run=null}},put=(p,x,y)=>{ind().style.transform=tf(p,x,y)};
+function slide(to,quiet){const i=ind(),l=tail(),[p,x0,y0]=now();stop();at=to;i.style.opacity=1;put(to);l.style.transform=tf(to);if(quiet||rdm()||Math.abs(p-to)<.004&&Math.abs(x0-1)<.01)return;
+ const D=.62,am=Math.min(1,Math.abs(to-p)*1.6),f=t=>{const s=sq(t),k=Math.exp(-t/.05);return[p+(to-p)*S1(t),1+(s[0]-1)*am+(x0-1)*k,1+(s[1]-1)*am+(y0-1)*k]},A=[],T=[];
+ for(let n=0;n<=62;n++){const t=n/62*D,q=n===62?[to,1,1]:f(t),u=S2(t),h=1-.1*Math.sin(Math.PI*Math.min(1,u));A.push({transform:tf(...q)});T.push({transform:tf(p+(to-p)*u,1,h),opacity:Math.min(1,t/.05)*Math.max(0,1-u*1.02)})}
+ l.style.setProperty('--td',wide()?(to>p?'180deg':'0deg'):to>p?'90deg':'270deg');const o={duration:D*1000,easing:'linear'};run={a:[i.animate(A,o),l.animate(T,o)],s:performance.now(),d:D,to,f};
+ const g=tabs()[to].querySelector('svg');if(am>.5)g.animate([{transform:'none',easing:'ease-out'},{transform:'none',offset:.12,easing:'cubic-bezier(.2,.7,.4,1)'},{transform:'translate3d(0,-7px,0) scale(1.1)',offset:.36,easing:'ease-in-out'},{transform:'translate3d(0,1px,0) scale(.97)',offset:.72,easing:'ease-out'},{transform:'none'}],{duration:430})}
+const place=()=>{const d=dk();if(!d||nv)return;const k=cur();if(pend!==null){if(k!==pend)return;pend=null}if(k<0){ind().style.opacity=0;return}if(at===null||ind().style.opacity==='0')return slide(k,1);if(k!==at)slide(k)};
 const _un=updateNav;updateNav=function(){const r=_un.apply(this,arguments);place();return r};
-let nv=null;const clr=()=>{dk().classList.remove('dg','pv');tabs().forEach(a=>a.classList.remove('pk'))},nk=(d,x)=>Math.max(0,Math.min(3,Math.floor((x-d.l)/d.w)));
-nav.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();const d=e.target.closest('.dk');if(!d||e.button>0||wide())return;const r=d.getBoundingClientRect(),b=e.target.closest('a');nv={d,l:r.left+5,w:(r.width-10)/4,x:e.clientX,id:e.pointerId,c:cur(),k:b?tabs().indexOf(b):-1,mv:0};if(nv.k>=0&&nv.k!==nv.c){d.classList.add('pv');tabs().forEach((t,i)=>t.classList.toggle('pk',i===nv.k));ind().style.opacity=1;ind().style.setProperty('--ix',nv.k*100+'%');tick()}});
-nav.addEventListener('pointermove',e=>{if(!nv||e.pointerId!==nv.id)return;const n=nv;if(!n.mv){if(Math.abs(e.clientX-n.x)<6)return;n.mv=1;n.d.classList.remove('pv');n.d.classList.add('dg');ind().style.opacity=1;try{n.d.setPointerCapture(e.pointerId)}catch(_){}}
- ind().style.setProperty('--ix',Math.max(-2,Math.min(n.w*3+2,e.clientX-n.l-n.w/2))+'px');const k=nk(n,e.clientX);if(k!==n.k){n.k=k;tick()}tabs().forEach((a,i)=>a.classList.toggle('pk',i===k))});
-const ne2=e=>{if(!nv||e.pointerId!==nv.id)return;const n=nv;nv=null;const settle=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{clr();place()}));if(!n.mv){if(e.type==='pointercancel'||!e.target.closest('a'))settle();else setTimeout(settle,60);return}
- sup=Date.now();const k=e.type==='pointerup'?nk(n,e.clientX):n.c;if(k>=0){ind().style.setProperty('--ix',k*100+'%');dk().style.setProperty('--i',k)}clr();if(k>=0&&k!==n.c)tab(TABK[k]);settle()};nav.addEventListener('pointerup',ne2);nav.addEventListener('pointercancel',ne2);
+/* the pill leaves at once, before the page is drawn; if the page does not change (unsaved entry), it goes back */
+const goTab=k=>{pend=k;slide(k);clearTimeout(pT);const back=()=>{if(pend===null)return;if(navJump||homeNavPending){pT=setTimeout(back,80);return}pend=null;place()};pT=setTimeout(back,160)};
+const nk=(d,x)=>Math.max(0,Math.min(3,Math.floor((x-d.l)/d.w))),clr=()=>{dk().classList.remove('dg');tabs().forEach(a=>a.classList.remove('pk','pr'))};
+const step=()=>{const n=nv;if(!n||!n.mv)return;const t=performance.now(),dt=Math.min(.05,(t-n.t)/1000);n.t=t;const e=1-Math.exp(-dt/.022),o=n.p;n.p+=(n.g-n.p)*e;const v=dt?Math.abs(n.p-o)/dt:0;n.v+=(Math.min(1,v/9)-n.v)*(1-Math.exp(-dt/.05));n.q+=(n.p-n.q)*(1-Math.exp(-dt/.11));at=n.p;n.sx=1.04+n.v*.24;n.sy=1.05-n.v*.19;put(n.p,n.sx,n.sy);
+ const l=tail(),df=n.p-n.q;l.style.setProperty('--td',df>0?'90deg':'270deg');l.style.transform=tf(n.q,1,.92);l.style.opacity=Math.min(1,Math.abs(df)*1.6);requestAnimationFrame(step)};
+nav.addEventListener('pointerdown',e=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))a.blur();const d=e.target.closest('.dk');if(!d||e.button>0||nv)return;const b=e.target.closest('a');if(b)b.classList.add('pr');if(wide())return;const r=d.getBoundingClientRect();nv={d,l:r.left+5,w:(r.width-10)/4,x:e.clientX,id:e.pointerId,c:cur(),k:-1,mv:0,v:0}});
+nav.addEventListener('pointermove',e=>{if(!nv||e.pointerId!==nv.id)return;const n=nv;n.g=Math.max(-.04,Math.min(3.04,(e.clientX-n.l)/n.w-.5));if(!n.mv){if(Math.abs(e.clientX-n.x)<6)return;const c=now();stop();n.mv=1;n.p=n.q=c[0];n.t=performance.now();tabs().forEach(t=>t.classList.remove('pr'));n.d.classList.add('dg');ind().style.opacity=1;try{n.d.setPointerCapture(e.pointerId)}catch(_){}requestAnimationFrame(step)}
+ const k=nk(n,e.clientX);if(k!==n.k){n.k=k;tick();tabs().forEach((a,i)=>a.classList.toggle('pk',i===k))}});
+const ne2=e=>{tabs().forEach(a=>a.classList.remove('pr'));if(!nv||e.pointerId!==nv.id)return;const n=nv;nv=null;const up=e.type==='pointerup';if(!n.mv){const b=up&&e.target.closest&&e.target.closest('.dk a'),k=b?tabs().indexOf(b):-1;if(k>=0&&k!==n.c){tick();goTab(k)}return}
+ sup=Date.now();const k=up?nk(n,e.clientX):n.c;tail().style.opacity=0;run={a:[],s:performance.now(),d:9,to:n.p,f:()=>[n.p,n.sx||1,n.sy||1]};const to=k>=0?k:Math.max(0,n.c);if(k>=0&&k!==n.c){goTab(k);tab(TABK[k])}else if(n.c>=0)slide(n.c);else{stop();ind().style.opacity=0}requestAnimationFrame(clr)};nav.addEventListener('pointerup',ne2);nav.addEventListener('pointercancel',ne2);
+addEventListener('resize',()=>{if(at!==null&&!nv){stop();put(Math.round(at))}});
 
 /* ---------- pages: one soft change for all ---------- */
 const _dr=draw;draw=function(){const k0=window._lk,p0=page;closePop();const r=_dr.apply(this,arguments);badge();segPlay();if(page==='form')amSz();
@@ -1090,7 +1125,22 @@ addEventListener('keydown',e=>{if(e.isComposing||H.classList.contains('lk')||$('
  if(al&&k==='ArrowLeft'){stop();back();return}if(mod||al||t||dlg.open||g||$('.kfa'))return;if(k==='?'||k==='F1'){stop();kfHelp();return}if(/^[1-4]$/.test(k)){stop();tab(TABK[k-1]);return}
  const f={'/':gsOpen,h:()=>tab('home'),b:()=>go('noti'),t:()=>setDark(),c:()=>custForm(),n:()=>page==='one'?qadd(arg,'udhaar'):ne('udhaar'),u:()=>ne('udhaar'),p:()=>page==='one'?qadd(arg,'paisay'):ne('paisay'),w:()=>ne('paisay'),e:()=>page==='one'&&custForm(arg),s:()=>{if(page==='one'){FM.rc=arg;go('rep')}},f:()=>{const i=$('#qs')||$('#fc-search')||$('#rc-search');i&&i.focus()}}[K];if(f){stop();f()}},true);
 })();
+
+/* ---------- updates: a new version comes by itself, one tap puts it on ----------
+   version.json on the website names the newest build. The Android app fetches the new page in the background, checks its
+   fingerprint (SHA-256), keeps the old one, and goes back to it alone if the new one does not start. On the web the page is fetched fresh first. */
+let _uB=null,_uL=0,_uX=0,_uM=0;const uTell=m=>{if(_uM){_uM=0;toast(m)}};
+window.__kfUpd=r=>{if(typeof r==='string')try{r=JSON.parse(r)}catch(e){r=null}if(!r||r.err)return uTell('Internet check karein, phir dobara dekhein');if(!(r.build>KF_BUILD))return uTell('Aap ke paas nayi version hai');_uM=0;_uB=r;updShow()};
+const updShow=()=>{if(!_uB||_uX===_uB.build||dlg.open||document.documentElement.classList.contains('lk')||$('#lock').classList.contains('on'))return;let u=$('#upd');if(!u){u=document.createElement('div');u.id='upd';u.setAttribute('role','status');document.body.append(u);u.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){_uX=_uB.build;u.classList.remove('on')}else updGo()})}
+ if(u.classList.contains('on'))return;const n=(_uB.notes||[])[0];u.innerHTML=`<p>Nayi update ${esc(_uB.name||'')}${n?`<small>${esc(n)}</small>`:''}</p><button type="button" class="b p">Update karein</button><button type="button" class="ib" data-x="1" aria-label="Baad mein">${ic('x')}</button>`;requestAnimationFrame(()=>requestAnimationFrame(()=>u.classList.add('on')))};
+const updGo=()=>{const run=()=>{$('#upd').classList.remove('on');discardEntry();ls('kfupn',JSON.stringify(_uB));if(window.KFNative){if(KFNative.updApply(_uB.build))location.reload();else toast('Update nahi hui, dobara koshish karein')}else location.reload()};if(hasUnsavedEntry())ask('Aap ki entry save nahi hui. Phir bhi update karein?','Update karein',run);else run()};
+const updCheck=(f)=>{const t=Date.now();if(!f&&(t-_uL<20000||document.hidden||navigator.onLine===false))return;_uL=t;if(window.KFNative){KFNative.updCheck&&KFNative.updCheck();return}
+ if(!/^https?:/.test(location.protocol))return;fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!(v.build>KF_BUILD))return __kfUpd(v);const u=location.pathname;return fetch(u+'?t='+t,{cache:'no-store'}).then(r=>r.text()).then(x=>x.includes('KF_BUILD='+v.build+',')&&__kfUpd(v))}).catch(()=>__kfUpd({err:1}))};
+window.updLook=()=>{if(_uB&&_uB.build>KF_BUILD){_uX=0;updShow();return}_uM=1;toast('Dekh rahe hain...');updCheck(1)};
+dlg.addEventListener('close',()=>setTimeout(updShow,350));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,400)});addEventListener('online',()=>setTimeout(updCheck,1500));setInterval(updCheck,60000);setInterval(updShow,3000);setTimeout(updCheck,1500);
 KF_BOOT=true;draw();ncPush();
+/* this version started well: tell the phone to keep it, and say once what is new */
+setTimeout(()=>{if(window.KFNative&&KFNative.updOk){let n=0;const ok=()=>{if(KF_BOOT&&$('#app').firstElementChild&&($('#nav .dk')||n>4))KFNative.updOk(KF_BUILD);else if(++n<12)setTimeout(ok,900)};ok()}const o=+ls('kfbd')||0;if(o&&o<KF_BUILD)setTimeout(()=>toast('App update ho gayi · '+KF_VER),900);if(o!==KF_BUILD)ls('kfbd',KF_BUILD)},1200);
 
 </script>
 </body></html>

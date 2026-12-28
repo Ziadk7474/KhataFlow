@@ -1,5 +1,5 @@
 /* KhataFlow service worker: offline-first app shell + Firebase SDK + fonts */
-const VERSION = 'kf-v9';
+const VERSION = 'kf-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './favicon.svg', './favicon-16.png', './favicon-32.png', './apple-touch-icon.png', './icon-192.png', './icon-512.png', './icon-maskable-192.png', './icon-maskable-512.png'];
 /* the app cannot start without these two files, so keep them on the phone */
 const SDK = ['https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js'];
@@ -31,10 +31,11 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return; /* database traffic goes straight to the network */
+  if (url.pathname.endsWith('/version.json') || url.searchParams.has('t')) return; /* update check: always the real thing, never a saved copy */
   const isPage = req.mode === 'navigate' || req.destination === 'document';
   if (isPage) {
     /* network first so updates arrive, but give up after 3.5s on a weak signal and open from the phone */
-    const net = fetch(req).then(r => { if (r && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return r; });
+    const net = fetch(req, { cache: 'no-cache' }).then(r => { if (r && r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put('./index.html', copy)); } return r; });
     e.respondWith(timeout(net, 3500).catch(() => caches.match('./index.html').then(r => r || caches.match('./')).then(r => r || net)));
     return;
   }
