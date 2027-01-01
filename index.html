@@ -450,7 +450,7 @@ if(rd(K)){const bg=rd(BG);if(!rd(FORCE)&&bg!=null&&Date.now()-bg<lockDelay()*100
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
-const KF_BUILD=6,KF_VER='2.4';
+const KF_BUILD=7,KF_VER='2.5';
 /* ===== KhataFlow screens and touch ===== */
 /* ---------- icons ---------- */
 const IC={
@@ -721,7 +721,7 @@ function delNow(id){const y=window.scrollY,cid=arg,t=T[id];if(!t)return;
  toast('Hisaab delete ho gaya',{label:'Undo',run:()=>restoreT(id)},5000);requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'auto'}));if(page==='one'&&arg!==cid)go('one',cid,true)}
 function restoreT(id){const y=window.scrollY;W({['transactions/'+id+'/status']:'active',['transactions/'+id+'/updatedAt']:Date.now(),...audit(id,'restore')},'Wapas: hisaab').catch(()=>toast('Wapas nahi aaya. Dobara koshish karein.'));toast('Hisaab wapas aa gaya');if(page==='one')requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'auto'}))}
 function pickShortcut(x){FM.qs=FM.qs||[];if(FM.qs.includes(x))FM.qs=FM.qs.filter(v=>v!==x);else{if(FM.qs.length>=5)return toast('Ek entry mein zyada se zyada 5 shortcuts chun sakte hain');FM.qs.push(x)}FM.desc=[FM.manualDesc||'',...FM.qs].filter(Boolean).join(', ');const i=$('#fd');if(i)i.value=FM.desc;document.querySelectorAll('.quick button[data-shortcut]').forEach(b=>{const on=FM.qs.includes(b.dataset.shortcut);b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on)})}
-function resetEntry(keep){const prev=FM;FM={t:keep&&prev.t||'udhaar',fresh:arg,id:db.ref().push().key,cid:'',initialCid:'',amt:'',desc:'',manualDesc:'',qs:[],date:today(),initialDate:today(),oldDate:keep&&prev.date!==today()?prev.date:'',initialType:keep&&prev.t||'udhaar',notes:'',payMethod:keep&&prev.payMethod||'Cash',payRef:'',edit:false,q:prev.q,arch:prev.arch,rc:prev.rc};draw();focusEntryAfterSave()}
+function resetEntry(keep){const prev=FM;FM={t:keep&&prev.t||'udhaar',fresh:arg,id:db.ref().push().key,cid:'',initialCid:'',amt:'',desc:'',manualDesc:'',qs:[],date:ED||today(),initialDate:ED||today(),initialType:keep&&prev.t||'udhaar',notes:'',payMethod:keep&&prev.payMethod||'Cash',payRef:'',edit:false,q:prev.q,arch:prev.arch,rc:prev.rc};draw();focusEntryAfterSave()}
 function scrollAppToTop(){const root=$('#app');if(!root)return;const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;root.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'})}
 function focusEntryAfterSave(){const generation=++focusGeneration;if(!$('#app'))return;scrollAppToTop();let x=scrollX,y=scrollY,stable=0;const settle=()=>{if(generation!==focusGeneration)return;const nx=scrollX,ny=scrollY;if(Math.abs(nx-x)<1&&Math.abs(ny-y)<1)stable++;else stable=0;x=nx;y=ny;if(stable<3){requestAnimationFrame(settle);return}const input=$('#fc-search'),mobile=matchMedia('(max-width: 899px)').matches;if(!input||mobile&&suppressMobileEntryFocus)return;if(mobile&&window.visualViewport)autoFocusViewport=window.visualViewport.height;input.focus({preventScroll:true})};requestAnimationFrame(settle)}
 if(window.visualViewport)window.visualViewport.addEventListener('resize',()=>{if(autoFocusViewport&&window.visualViewport.height>=autoFocusViewport-80){suppressMobileEntryFocus=true;autoFocusViewport=0}});document.addEventListener('focusin',e=>{if(e.target?.id==='fc-search')suppressMobileEntryFocus=false});
@@ -888,11 +888,13 @@ function delAmt(i){const old=[...(S.amts||[])],l=[...old],v=l.splice(i,1)[0];S.a
 function addShortcut(){askText('Naya maal','Misal: Coil Nail','text',async v=>{const list=[...(S.shortcuts||[])];if(list.some(a=>a.toLowerCase()===v.toLowerCase()))return toast('Yeh shortcut pehle se mojood hai');list.push(v);S.shortcuts=list;try{await W({'settings/shortcuts':list},'Shortcut');toast('Shortcut mehfooz ho gaya')}catch(e){toast('Shortcut mehfooz nahi hua')}draw()})}
 function selectCustomer(id){FM.cid=id;FM.cq='';draw();requestAnimationFrame(()=>$('#fa')?.focus({preventScroll:true}))}
 function customerNext(e){if(e.key!=='Enter')return;e.preventDefault();const l=pickList.l||[];if(l[0])selectCustomer(l[0].id);else toast('Customer chunein')}
-function frm(){if(!FM.t||FM.fresh!==arg){const e=arg&&arg.edit?T[arg.edit]:null,cid=e?e.customerId:(typeof arg==='string'?arg:'');FM={t:e?e.type:'udhaar',fresh:arg,id:e?arg.edit:db.ref().push().key,cid,amt:e?e.amountFils/100:'',desc:e?.desc||'',manualDesc:e?.desc||'',qs:[],date:e?.date||today(),notes:e?.notes||'',initialCid:cid,initialType:e?e.type:'udhaar',initialDate:e?.date||today(),payMethod:e?.payMethod||'Cash',payRef:e?.payRef||(e?.type==='paisay'?e?.desc||'':''),edit:!!e,q:FM.q,arch:FM.arch,rc:FM.rc,f:FM.f,sort:FM.sort,ns:FM.ns,lt:FM.lt}}
+/* the date picked on the entry page stays for every next entry, udhaar or paisay, whatever day it is, until that page is left; picking today goes back to following today */
+var ED='';
+function frm(){if(!FM.t||FM.fresh!==arg){const e=arg&&arg.edit?T[arg.edit]:null,cid=e?e.customerId:(typeof arg==='string'?arg:'');FM={t:e?e.type:'udhaar',fresh:arg,id:e?arg.edit:db.ref().push().key,cid,amt:e?e.amountFils/100:'',desc:e?.desc||'',manualDesc:e?.desc||'',qs:[],date:e?e.date||today():ED||today(),notes:e?.notes||'',initialCid:cid,initialType:e?e.type:'udhaar',initialDate:e?e.date||today():ED||today(),payMethod:e?.payMethod||'Cash',payRef:e?.payRef||(e?.type==='paisay'?e?.desc||'':''),edit:!!e,q:FM.q,arch:FM.arch,rc:FM.rc,f:FM.f,sort:FM.sort,ns:FM.ns,lt:FM.lt}}
  const f=FM,pv=f.cid?bal(f.cid,f.id):0,a=Math.round(parseFloat(f.amt||0)*100)||0,nb=pv+(f.t==='udhaar'?a:-a),c=C[f.cid],u=f.t==='udhaar',am=S.amts||[],
  who=c?`<div class="pnl" style="padding:10px 14px;display:flex;align-items:center;gap:12px">${av(c)}<div style="flex:1;min-width:0"><b>${esc(c.name)}</b><div class="mut">Baqaya ${fmt(pv)}</div></div><button type="button" class="b s" onclick="FM.cid='';draw();requestAnimationFrame(()=>$('#fc-search')?.focus())">Badlein</button></div>`
  :F('Customer',`<div class="fld pk-c" style="background:var(--tk)">${ic('find')}<input id="fc-search" type="search" autocomplete="off" placeholder="Naam ya number likhein" value="${esc(f.cq||'')}" onfocus="this.dataset.t='';this.select();pickList(this,0,c=>selectCustomer(c.id))" onclick="pickList(this,0,c=>selectCustomer(c.id))" onkeydown="customerNext(event)" oninput="this.dataset.t='1';FM.cq=this.value;pickList(this,0,c=>selectCustomer(c.id))">${ic('cv')}</div>`,`<button type="button" class="lnk" style="padding:0" onclick="custForm()">Naya customer</button>`),
- dt=df('fdate','Tareekh',f.date,v=>{FM.date=v;dNote()});
+ dt=df('fdate','Tareekh',f.date,v=>{FM.date=v;if(!FM.edit)ED=v===today()?'':v;dNote()});
  return `${pt(f.edit?'Hisaab tabdeel':'Naya hisaab','','',1)}<div class="gg"><div class="gc">${seg('ft',f.t,[['udhaar','Udhaar diya'],['paisay','Paisay milay']],"FM.t='$';draw()")}${who}
 <label class="am"><span>AED</span><input id="fa" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" value="${esc(f.amt)}" placeholder="0.00" aria-label="Raqam" oninput="this.value=this.value.replace(/[^0-9.]/g,'').replace(/^(\\d*\\.\\d{0,2}).*$/,'$1');FM.amt=this.value;calc()" onkeydown="if(event.key==='Enter'){event.preventDefault();${u?"$('#fd')?.focus()":'saveT()'}}"></label>
 <div class="chips ams">${am.map((n,i)=>f.ae?`<button type="button" class="b s" onclick="armDel(this,()=>delAmt(${i}),'Pakka?')">${n}${ic('x')}</button>`:`<button type="button" class="b s${String(f.amt)===String(n)?' on':''}" data-v="${n}" onclick="setAmt(${n})">${n}</button>`).join('')}<button type="button" class="b s" onclick="addAmt()">${ic('plus')}Raqam</button>${am.length?`<button type="button" class="b s" onclick="FM.ae=!FM.ae;draw()">${f.ae?'Ho gaya':'Tabdeel'}</button>`:''}</div></div><div class="gc">
@@ -901,7 +903,7 @@ function frm(){if(!FM.t||FM.fresh!==arg){const e=arg&&arg.edit?T[arg.edit]:null,
 <div id="dnote">${dNoteH()}</div>${F0(`<textarea class="fld" id="fn" rows="1" name="kfnote-${f.id}" ${AO} placeholder="Notes" oninput="FM.notes=this.value;this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(f.notes)}</textarea>`)}</div>
 <div id="lc" class="pnl" style="padding-block:10px">${lcM(pv,a,nb)}</div><button id="save-entry" class="b p sv" onclick="saveT()">Hisaab Mehfooz Karein</button></div></div>`}
 /* an old date is never used silently */
-const dNoteH=()=>FM.date!==today()&&!FM.edit?`<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${FM.date>today()?'Aage ki tareekh':'Purani tareekh'}: <b>${dNice(FM.date)}</b></span><button type="button" class="b s" onclick="dfSet('fdate',today())">Aaj karein</button></div>`:FM.oldDate&&FM.date===today()?`<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>Pichli entry ${dNice(FM.oldDate)} ki thi</span><button type="button" class="b s" onclick="dfSet('fdate','${FM.oldDate}')">Wohi tareekh</button></div>`:'';
+const dNoteH=()=>FM.date!==today()&&!FM.edit?`<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${FM.date>today()?'Aage ki tareekh':'Purani tareekh'}: <b>${dNice(FM.date)}</b></span><button type="button" class="b s" onclick="dfSet('fdate',today())">Aaj karein</button></div>`:'';
 function dNote(){const e=$('#dnote');if(e)e.innerHTML=dNoteH()}
 /* ---------- reports ---------- */
 const RP=[['m','Is mahine'],['t','Aaj'],['w','Is hafte'],['pm','Pichla mahina'],['y','Is saal'],['a','Poori history'],['c','Apni tareekh']];
@@ -1064,7 +1066,7 @@ const ne2=e=>{tabs().forEach(a=>a.classList.remove('pr'));if(!nv||e.pointerId!==
 addEventListener('resize',()=>{if(at!==null&&!nv){stop();put(Math.round(at))}});
 
 /* ---------- pages: one soft change for all ---------- */
-const _dr=draw;draw=function(){const k0=window._lk,p0=page;closePop();const r=_dr.apply(this,arguments);badge();segPlay();if(page==='form')amSz();
+const _dr=draw;draw=function(){const k0=window._lk,p0=page;if(page!=='form')ED='';closePop();const r=_dr.apply(this,arguments);badge();segPlay();if(page==='form')amSz();
  if(k0&&window._lk!==k0&&!rdm()){const K=$('#app').firstElementChild?[...$('#app').children].flatMap(x=>x.classList.contains('gg')?[...x.children].flatMap(g=>[...g.children]):[x]).filter(x=>!x.classList.contains('sv')).slice(0,9):[];const tb=k0.split('|')[0]===window._lk.split('|')[0];
   if(!tb)K.forEach((x,i)=>x.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:300,delay:i*16,easing:E,fill:'backwards'}))}return r};
 
@@ -1113,7 +1115,7 @@ dlg.addEventListener('close',sheetFree);addEventListener('orientationchange',()=
 document.addEventListener('gesturestart',e=>e.preventDefault());
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(ls('kfth'))return;H.dataset.theme=e.matches?'dark':'light';KFC.apply();metaC()});metaC();
 /* a new day while the app was in the background: fresh dates and day counts */
-let dd0=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==dd0){dd0=today();if(page==='form'&&FM.t&&!FM.edit&&FM.date===FM.initialDate){FM.date=FM.initialDate=today()}draw()}});
+let dd0=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==dd0){dd0=today();if(page==='form'&&FM.t&&!FM.edit&&!ED&&FM.date===FM.initialDate){FM.date=FM.initialDate=today()}draw()}});
 
 /* ---------- PC keyboard ---------- */
 const SC=[['Ctrl + F','Search kholein'],['Esc','Band karein ya wapas'],['N','Naya udhaar'],['P','Paisay milay'],['C','Naya customer'],['1 2 3 4','Khata, Customers, Reports, Settings'],['B','Notifications'],['T','Dark ya light mode'],['F','Customer dhoondein'],['Ctrl + S','Mehfooz karein'],['E','Customer tabdeel'],['S','Statement'],['?','Yeh list']];
@@ -1133,14 +1135,18 @@ let _uB=null,_uL=0,_uX=0,_uM=0;const uTell=m=>{if(_uM){_uM=0;toast(m)}};
 window.__kfUpd=r=>{if(typeof r==='string')try{r=JSON.parse(r)}catch(e){r=null}if(!r||r.err)return uTell('Internet check karein, phir dobara dekhein');if(!(r.build>KF_BUILD))return uTell('Aap ke paas nayi version hai');_uM=0;_uB=r;updShow()};
 const updShow=()=>{if(!_uB||_uX===_uB.build||dlg.open||document.documentElement.classList.contains('lk')||$('#lock').classList.contains('on'))return;let u=$('#upd');if(!u){u=document.createElement('div');u.id='upd';u.setAttribute('role','status');document.body.append(u);u.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){_uX=_uB.build;u.classList.remove('on')}else updGo()})}
  if(u.classList.contains('on'))return;const n=(_uB.notes||[])[0];u.innerHTML=`<p>Nayi update ${esc(_uB.name||'')}${n?`<small>${esc(n)}</small>`:''}</p><button type="button" class="b p">Update karein</button><button type="button" class="ib" data-x="1" aria-label="Baad mein">${ic('x')}</button>`;requestAnimationFrame(()=>requestAnimationFrame(()=>u.classList.add('on')))};
-const updGo=()=>{const run=()=>{$('#upd').classList.remove('on');discardEntry();ls('kfupn',JSON.stringify(_uB));if(window.KFNative){if(KFNative.updApply(_uB.build))location.reload();else toast('Update nahi hui, dobara koshish karein')}else location.reload()};if(hasUnsavedEntry())ask('Aap ki entry save nahi hui. Phir bhi update karein?','Update karein',run);else run()};
+const updGo=()=>{const run=()=>{$('#upd')?.classList.remove('on');discardEntry();ls('kfupn',JSON.stringify(_uB));if(window.KFNative){if(KFNative.updApply(_uB.build))location.reload();else toast('Update nahi hui, dobara koshish karein')}else location.reload()};if(hasUnsavedEntry())ask('Aap ki entry save nahi hui. Phir bhi update karein?','Update karein',run);else run()};
 const updCheck=(f)=>{const t=Date.now();if(!f&&(t-_uL<20000||document.hidden||navigator.onLine===false))return;_uL=t;if(window.KFNative){KFNative.updCheck&&KFNative.updCheck();return}
  if(!/^https?:/.test(location.protocol))return;fetch('version.json?t='+t,{cache:'no-store'}).then(r=>r.json()).then(v=>{if(!(v.build>KF_BUILD))return __kfUpd(v);const u=location.pathname;return fetch(u+'?t='+t,{cache:'no-store'}).then(r=>r.text()).then(x=>x.includes('KF_BUILD='+v.build+',')&&__kfUpd(v))}).catch(()=>__kfUpd({err:1}))};
 window.updLook=()=>{if(_uB&&_uB.build>KF_BUILD){_uX=0;updShow();return}_uM=1;toast('Dekh rahe hain...');updCheck(1)};
+/* by itself: on the home page, when nothing is being touched, typed, saved or sent. With the app lock on it only asks, because a fresh start asks for the PIN */
+let _uT=Date.now();['pointerdown','keydown','scroll'].forEach(k=>addEventListener(k,()=>{_uT=Date.now()},{passive:true,capture:true}));
+const updAuto=()=>{if(!_uB||!(_uB.build>KF_BUILD)||page!=='home'||document.hidden||Date.now()-_uT<5000||dlg.open||$('#gsx.on')||busy||flushing||P.length||KL.on()||+ls('kfau')===_uB.build)return;ls('kfau',_uB.build);updGo()};setInterval(updAuto,1000);
 dlg.addEventListener('close',()=>setTimeout(updShow,350));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(updCheck,400)});addEventListener('online',()=>setTimeout(updCheck,1500));setInterval(updCheck,60000);setInterval(updShow,3000);setTimeout(updCheck,1500);
 KF_BOOT=true;draw();ncPush();
 /* this version started well: tell the phone to keep it, and say once what is new */
-setTimeout(()=>{if(window.KFNative&&KFNative.updOk){let n=0;const ok=()=>{if(KF_BOOT&&$('#app').firstElementChild&&($('#nav .dk')||n>4))KFNative.updOk(KF_BUILD);else if(++n<12)setTimeout(ok,900)};ok()}const o=+ls('kfbd')||0;if(o&&o<KF_BUILD)setTimeout(()=>toast('App update ho gayi · '+KF_VER),900);if(o!==KF_BUILD)ls('kfbd',KF_BUILD)},1200);
+setTimeout(()=>{const o=+ls('kfbd')||0;if(o&&o<KF_BUILD)setTimeout(()=>toast('App update ho gayi · '+KF_VER),900);if(o!==KF_BUILD)ls('kfbd',KF_BUILD)},1200);
+setTimeout(()=>{if(window.KFNative&&KFNative.updOk){let n=0;const ok=()=>{if(KF_BOOT&&$('#app').firstElementChild&&($('#nav .dk')||n>4))KFNative.updOk(KF_BUILD);else if(++n<12)setTimeout(ok,900)};ok()}},250);
 
 </script>
 </body></html>
