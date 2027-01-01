@@ -220,8 +220,18 @@ dialog .chips .b,.pnl .chips .b{background:var(--s1);box-shadow:none}dialog .pnl
 .sm-r{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:7px 0;font-size:14px;color:var(--t2)}.sm-r b{color:var(--tx);font-size:15px;white-space:nowrap}
 .sm-r.t{position:relative;margin-top:4px;padding-top:12px;color:var(--tx);font-weight:600}.sm-r.t::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--ln)}.sm-r.t b{font-size:20px;font-weight:700;letter-spacing:-.03em}
 .sm-r.x b,.sm-r.x{color:var(--bad)}.sm-r b.in{color:var(--ok)}
-.sv{position:fixed;left:0;right:0;margin:0 auto!important;bottom:calc(88px + var(--sb));z-index:25;width:min(calc(100% - 32px),440px)}
-body[data-p=form]{padding-bottom:calc(158px + var(--sb))}
+/* ---------- entry bar: raqam, undo, clear, close, save. Above the nav bar; rises above the keyboard.
+   Behind it lies a plain strip of page colour, so no field is ever seen or touched under it. ---------- */
+#sb{--up:0px;position:fixed;left:0;right:0;bottom:calc(86px + var(--sb));z-index:25;visibility:hidden;opacity:0;transform:translate3d(0,0,0);transition:transform .26s var(--e),opacity .18s,visibility 0s .18s}
+body[data-p=form] #sb{visibility:visible;opacity:1;transition:transform .26s var(--e),opacity .18s}
+body.sbk #sb{transform:translate3d(0,calc(78px + var(--sb) - var(--kb,0px)),0)}
+.sb-b{position:absolute;left:0;right:0;top:-10px;height:110vh;background:var(--bg)}.sb-b::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px;background:linear-gradient(to top,var(--bg),transparent);pointer-events:none}
+.sb-c{position:relative;display:flex;align-items:center;gap:6px;width:min(calc(100% - 24px),440px);height:60px;margin:0 auto;padding:0 8px 0 18px;border-radius:999px;background:var(--sf);box-shadow:var(--nsh)}
+.sb-t{flex:1;min-width:0;padding-right:4px;white-space:nowrap}.sb-t small{display:block;font-size:12px;line-height:1.25;color:var(--t2)}.sb-t b{display:block;font-size:17px;font-weight:700;line-height:1.2;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.sb-t b.m{font-size:14px}.sb-t b.l{font-size:12px}
+.sb-c .ib{flex:none;width:44px;height:44px;background:var(--s2);box-shadow:none;transition:opacity .16s}.sb-c .ib:disabled{opacity:.38}.sb-c .b{flex:none;height:44px;padding:0 16px;font-size:14px;gap:6px}.sb-c .b:not(.p){margin-left:4px;background:var(--s2);color:var(--tx)}.sb-c .b svg{width:17px;height:17px}.sb-c .b.busy{opacity:.6}
+@media(max-width:399px){.sb-c{padding-left:16px}.sb-c .ib{width:42px;height:42px}.sb-c .b{height:42px;padding:0 14px}.sb-c .b svg{display:none}}
+@media(max-width:350px){.sb-c{gap:5px;padding:0 7px 0 12px}.sb-t small{font-size:11px}.sb-t b{font-size:14px}.sb-t b.m{font-size:12px}.sb-t b.l{font-size:10px}.sb-c .ib{width:38px;height:38px}.sb-c .b{height:42px;padding:0 11px;font-size:13px}.sb-c .b:not(.p){margin-left:0}}
+body[data-p=form]{padding-bottom:calc(174px + var(--sb))}
 
 /* ---------- bottom bar ---------- */
 #nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--sb));z-index:40;display:flex;align-items:center;gap:10px;width:min(calc(100% - 32px),440px);touch-action:none}
@@ -236,7 +246,7 @@ body[data-p=form]{padding-bottom:calc(158px + var(--sb))}
 .fab{flex:none;width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--pr);color:var(--on);box-shadow:0 12px 24px -10px color-mix(in srgb,var(--pr) 75%,transparent);touch-action:none}
 .fab svg{width:25px;height:25px}.fab em{display:none}
 /* the keyboard lies over the page: nothing moves, there is only more room to scroll below */
-body.kbo{padding-bottom:calc(var(--kb,0px) + 60px)}body.kbo[data-p=form]{padding-bottom:calc(var(--kb,0px) + 110px)}body.kbo #gsx{padding-bottom:calc(var(--kb,0px) + 20px)}
+body.kbo{padding-bottom:calc(var(--kb,0px) + 60px)}body.kbo[data-p=form]{padding-bottom:calc(var(--kb,0px) + 96px)}body.kbo #gsx{padding-bottom:calc(var(--kb,0px) + 20px)}
 dialog{transition:translate .26s var(--e)}
 
 /* ---------- sheets ---------- */
@@ -328,7 +338,7 @@ html.lk #lock,#lock.on{display:block}html.lk body{overflow:hidden}html.lk main,h
  .gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}.gg>*{margin-top:0!important}.gc>.sh:first-child{margin-top:4px!important}
 }
 @media(min-width:1024px){
- body,body[data-p=form]{padding:0 0 40px 232px}.hero{margin-bottom:0}.big{font-size:42px}
+ body{padding:0 0 40px 232px}body[data-p=form]{padding:0 0 124px 232px}#sb{left:232px;bottom:24px}.hero{margin-bottom:0}.big{font-size:42px}
  header{padding:18px 36px 8px;justify-content:flex-end}header .brand{display:none}main{padding:0 36px;max-width:1180px}
  #gsb{width:300px;border-radius:999px;display:flex;align-items:center;gap:10px;padding:0 15px}.gsl{display:block;font-size:14px;color:var(--t2)}
  #nav{left:16px;top:16px;bottom:16px;width:200px;transform:none;flex-direction:column;align-items:stretch;justify-content:space-between;gap:12px;padding:72px 12px 12px;border-radius:var(--r);background:var(--nav);box-shadow:var(--nsh)}
@@ -338,7 +348,6 @@ html.lk #lock,#lock.on{display:block}html.lk body{overflow:hidden}html.lk main,h
  .dk a:hover:not(.on){color:var(--tx)}
  .kf-ind,.kf-tl{left:0;top:0;bottom:auto;width:100%;height:44px}
  .fab{width:100%;height:44px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600}.fab svg{width:18px;height:18px}.fab em{display:block;font-style:normal}
- .sv{position:static;width:100%;margin-top:14px!important}
  dialog{inset:0;margin:auto;height:fit-content;max-width:500px;border-radius:var(--r);padding:22px}dialog::before{display:none}
  dialog[open]{animation-name:pop}dialog.out{animation:popout .18s both}@keyframes popout{to{opacity:0;transform:scale(.97)}}
  button:focus-visible,a:focus-visible{background-color:var(--s3)}.b.p:focus-visible,.fab:focus-visible{background-color:var(--pr);scale:1.02}
@@ -450,7 +459,7 @@ if(rd(K)){const bg=rd(BG);if(!rd(FORCE)&&bg!=null&&Date.now()-bg<lockDelay()*100
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 <script>
-const KF_BUILD=7,KF_VER='2.5';
+const KF_BUILD=8,KF_VER='2.6';
 /* ===== KhataFlow screens and touch ===== */
 /* ---------- icons ---------- */
 const IC={
@@ -482,7 +491,7 @@ down:'<path d="M12 4v10.500M7.500 10.500l4.500 4.500 4.500-4.500M4.500 19.500h15
 cal:'<rect x="3.800" y="5" width="16.400" height="15.200" rx="2.800"/><path d="M8 3.200v3.600M16 3.200v3.600M4 10.200h16"/>',
 clock:'<circle cx="12" cy="12" r="8.200"/><path d="M12 7.300V12l3.200 2"/>',
 wait:'<path d="M7 3.800h10M7 20.200h10M8 3.800c0 4.500 4 5.500 4 8.200s-4 3.700-4 8.200M16 3.800c0 4.500-4 5.500-4 8.200s4 3.700 4 8.200"/>',
-sync:'<path d="M19.500 12a7.500 7.500 0 0 1-13.200 4.900M4.500 12a7.500 7.500 0 0 1 13.200-4.900"/><path d="M18 3.500v3.800h-3.800M6 20.500v-3.800h3.800"/>',phone:'<rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M10.800 17.800h2.400"/>',batt:'<rect x="3" y="7.500" width="16" height="9" rx="2.300"/><path d="M21.500 10.800v2.400M6.300 10.500v3M9.300 10.500v3"/>',
+undo:'<path d="M9 14.500 4.500 10 9 5.500"/><path d="M4.500 10h10a4.700 4.700 0 0 1 0 9.400H11.500"/>',sync:'<path d="M19.500 12a7.500 7.500 0 0 1-13.200 4.900M4.500 12a7.500 7.500 0 0 1 13.200-4.900"/><path d="M18 3.500v3.800h-3.800M6 20.500v-3.800h3.800"/>',phone:'<rect x="6.500" y="3" width="11" height="18" rx="2.500"/><path d="M10.800 17.800h2.400"/>',batt:'<rect x="3" y="7.500" width="16" height="9" rx="2.300"/><path d="M21.500 10.800v2.400M6.300 10.500v3M9.300 10.500v3"/>',
 print:'<path d="M7 8.500V4h10v4.500M7 16.500H5.200a1.700 1.700 0 0 1-1.700-1.700v-4.600a1.700 1.700 0 0 1 1.700-1.700h13.600a1.700 1.700 0 0 1 1.700 1.700v4.600a1.700 1.700 0 0 1-1.700 1.700H17"/><rect x="7" y="13.500" width="10" height="6.700" rx="1"/>',
 star:'<path d="M12 4.200v2.500M12 17.300v2.500M4.200 12h2.500M17.300 12h2.500"/><circle cx="12" cy="12" r="3.600"/>',
 warn:'<path d="M12 4.500 20.800 19.500H3.200zM12 10.500v4M12 17h.01"/>',lockk:'<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.200 10.500V8a3.800 3.800 0 0 1 7.600 0v2.500"/>',eye:'<path d="M2.800 12S6 5.800 12 5.800 21.200 12 21.200 12 18 18.200 12 18.200 2.800 12 2.800 12z"/><circle cx="12" cy="12" r="2.800"/>',
@@ -570,7 +579,7 @@ function openPop(an,box,build,o={}){closePop();let p=$('#pop');const host=$('#dl
   p.addEventListener('mousedown',e=>{if(!e.target.matches('input'))e.preventDefault()});
   p.addEventListener('click',e=>{const b=e.target.closest('[data-ix]');if(b&&PO&&PO.pick){const f=PO.pick,i=+b.dataset.ix;closePop();f(i)}})}
  if(p.parentNode!==host)host.append(p);PO={an,box,o,pick:o.pick};p.innerHTML=build();p.classList.remove('in','up');try{p.showPopover()}catch(e){}p.style.display='block';placePop();p.classList.add('in');box.classList.add('op');const c=p.querySelector('.cu');if(c)p.scrollTop=Math.max(0,c.offsetTop-90)}
-function placePop(){if(!PO)return;const p=$('#pop');if(!p){PO=null;return}const r=PO.box.getBoundingClientRect(),vh=window.kbTop?kbTop():innerHeight,vw=document.documentElement.clientWidth;if(!PO.box.isConnected||r.bottom<0||r.top>vh)return closePop();
+function placePop(){if(!PO)return;const p=$('#pop');if(!p){PO=null;return}const r=PO.box.getBoundingClientRect(),v0=window.kbTop?kbTop():innerHeight,v1=window.sbTop?sbTop():v0,vh=v1-r.bottom-14>=Math.min(130,PO.o.h||$('#pop').scrollHeight)?v1:v0,vw=document.documentElement.clientWidth;if(!PO.box.isConnected||r.bottom<0||r.top>vh)return closePop();
  const w=Math.min(vw-24,PO.o.w||Math.max(r.width,190)),bl=vh-r.bottom-14,ab=r.top-14,h=PO.o.h||Math.min(330,p.scrollHeight),up=bl<Math.min(h,210)&&ab>bl;p.style.width=w+'px';p.style.maxHeight=Math.max(120,Math.min(h+12,up?ab:bl))+'px';
  p.style.left=Math.max(12,Math.min(vw-w-12,PO.o.w?r.right-w:r.left))+'px';p.style.top=up?'auto':r.bottom+6+'px';p.style.bottom=up?innerHeight-r.top+6+'px':'auto';p.classList.toggle('up',up)}
 function closePop(){if(!PO)return false;const p=$('#pop');PO.box.classList.remove('op');PO=null;if(p){try{p.hidePopover()}catch(e){}p.style.display='none';p.classList.remove('in')}return true}
@@ -737,11 +746,11 @@ function showDup(msg){let e=$('#dupwarn');if(!e){e=document.createElement('div')
  else if($('#dlg').open)$('#dlg').insertAdjacentHTML('afterbegin','<div class="dupb">'+esc(msg)+'</div>');
  e.h=setTimeout(()=>{e.classList.remove('show');try{if(e.hidePopover&&e.matches(':popover-open'))e.hidePopover()}catch(x){}},8000)}
 
-async function saveT(){if(busy)return;const de=$('#fdate');if(de&&de.value!==dmy(FM.date)&&!setDate(de.value))return;const f=FM;const a=Math.round(parseFloat(f.amt)*100);if(!f.cid)return toast('Customer chunein');if(!(a>0))return toast('Raqam durust tareeqay se likhein');if(!f.date)return toast('Tareekh chunein');busy=true;const button=$('#save-entry');if(button){button.disabled=true;button.classList.add('busy');button.textContent='Mehfooz ho raha hai…'}
+async function saveT(){if(busy)return;const de=$('#fdate');if(de&&de.value!==dmy(FM.date)&&!setDate(de.value))return;const f=FM;const a=Math.round(parseFloat(f.amt)*100);if(!f.cid)return toast('Customer chunein');if(!(a>0))return toast('Raqam durust tareeqay se likhein');if(!f.date)return toast('Tareekh chunein');busy=true;const button=$('#save-entry');if(button){button.disabled=true;button.classList.add('busy')}
  const dups=findDup(f,a),old=T[f.id],now=Date.now(),prev=P.find(x=>x.id===f.id&&x.k!=='u'&&x.st!=='conflict'),d={customerId:f.cid,type:f.t,amountFils:a,desc:f.t==='udhaar'?f.desc.trim():'',payMethod:f.t==='paisay'?f.payMethod:'',payRef:f.t==='paisay'?f.payRef.trim():'',date:f.date,notes:f.notes,status:'active',updatedAt:now,updatedBy:U.uid,createdAt:old?.createdAt||now,createdBy:old?.createdBy||U.uid};
  /* an entry that is still waiting for sync keeps its first base, so editing it offline is not seen as a conflict */
  const it={id:f.id,k:'t',d,base:prev?prev.base:(RT[f.id]?.updatedAt||0),akey:db.ref().push().key,act:prev?prev.act:(RT[f.id]?'edit':'create'),old:prev?prev.old:(RT[f.id]||null),st:'wait'};
- try{await enqueue(it)}catch(e){busy=false;const sb=$('#save-entry');if(sb){sb.disabled=false;sb.classList.remove('busy');sb.textContent='Hisaab Mehfooz Karein'}return toast('Save nahi hua. Aap ki entry abhi form mein hai; dobara koshish karein.')}
+ try{await enqueue(it)}catch(e){busy=false;const sb=$('#save-entry');if(sb){sb.disabled=false;sb.classList.remove('busy')}return toast('Save nahi hua. Aap ki entry abhi form mein hai; dobara koshish karein.')}
  busy=false;const msg=online?(f.edit?'Hisaab tabdeel ho gaya.':'Hisaab mehfooz ho gaya.'):'Phone mein mehfooz ho gaya. Internet aate hi khud cloud par chala jaye ga.';
  if(f.edit){const dest=f.cid,y=ledgerReturn?.cid===dest?ledgerReturn.y:0;ledgerReturn=null;go('one',dest,true);requestAnimationFrame(()=>window.scrollTo({top:y,behavior:'auto'}))}else resetEntry(true);
  toast(msg);if(!f.edit)autoShare(f.id,d);if(dups.length)showDup(dupMsg(dups.length,f,a))}
@@ -901,7 +910,7 @@ function frm(){if(!FM.t||FM.fresh!==arg){const e=arg&&arg.edit?T[arg.edit]:null,
 <div class="pnl">${u?`${F0(`<input class="fld" id="fd" name="kfd-${f.id}" ${AO} value="${esc(f.desc)}" placeholder="Maal ki tafseel" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();saveT()}" oninput="FM.desc=this.value;FM.manualDesc=this.value;FM.qs=[]">`)}<div class="quick chips" style="margin:10px 0 14px">${(S.shortcuts||[]).map(x=>`<button type="button" class="b s ${(f.qs||[]).includes(x)?'sel':''}" aria-pressed="${(f.qs||[]).includes(x)}" data-shortcut="${esc(x)}" onclick="pickShortcut(this.dataset.shortcut)">${esc(x)}</button>`).join('')}<button type="button" class="b s" onclick="addShortcut()">${ic('plus')}Naya</button></div>${dt}`
  :`<div class="g2">${F('Kaise milay',dd('fpm',f.payMethod,Object.keys(PM).map(m=>[m,m]),v=>{FM.payMethod=v}))}${dt}</div>${F0(`<input class="fld" id="fr" name="kfr-${f.id}" ${AO} value="${esc(f.payRef||'')}" placeholder="Reference (optional)" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();saveT()}" oninput="FM.payRef=this.value">`)}`}
 <div id="dnote">${dNoteH()}</div>${F0(`<textarea class="fld" id="fn" rows="1" name="kfnote-${f.id}" ${AO} placeholder="Notes" oninput="FM.notes=this.value;this.style.height='auto';this.style.height=this.scrollHeight+'px'">${esc(f.notes)}</textarea>`)}</div>
-<div id="lc" class="pnl" style="padding-block:10px">${lcM(pv,a,nb)}</div><button id="save-entry" class="b p sv" onclick="saveT()">Hisaab Mehfooz Karein</button></div></div>`}
+<div id="lc" class="pnl" style="padding-block:10px">${lcM(pv,a,nb)}</div></div></div>`}
 /* an old date is never used silently */
 const dNoteH=()=>FM.date!==today()&&!FM.edit?`<div class="hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><span>${FM.date>today()?'Aage ki tareekh':'Purani tareekh'}: <b>${dNice(FM.date)}</b></span><button type="button" class="b s" onclick="dfSet('fdate',today())">Aaj karein</button></div>`:'';
 function dNote(){const e=$('#dnote');if(e)e.innerHTML=dNoteH()}
@@ -1066,8 +1075,8 @@ const ne2=e=>{tabs().forEach(a=>a.classList.remove('pr'));if(!nv||e.pointerId!==
 addEventListener('resize',()=>{if(at!==null&&!nv){stop();put(Math.round(at))}});
 
 /* ---------- pages: one soft change for all ---------- */
-const _dr=draw;draw=function(){const k0=window._lk,p0=page;if(page!=='form')ED='';closePop();const r=_dr.apply(this,arguments);badge();segPlay();if(page==='form')amSz();
- if(k0&&window._lk!==k0&&!rdm()){const K=$('#app').firstElementChild?[...$('#app').children].flatMap(x=>x.classList.contains('gg')?[...x.children].flatMap(g=>[...g.children]):[x]).filter(x=>!x.classList.contains('sv')).slice(0,9):[];const tb=k0.split('|')[0]===window._lk.split('|')[0];
+const _dr=draw;draw=function(){const k0=window._lk,p0=page;if(page!=='form')ED='';closePop();const r=_dr.apply(this,arguments);badge();segPlay();if(page==='form')amSz();window.sbDraw&&sbDraw();
+ if(k0&&window._lk!==k0&&!rdm()){const K=$('#app').firstElementChild?[...$('#app').children].flatMap(x=>x.classList.contains('gg')?[...x.children].flatMap(g=>[...g.children]):[x]).slice(0,9):[];const tb=k0.split('|')[0]===window._lk.split('|')[0];
   if(!tb)K.forEach((x,i)=>x.animate([{opacity:0,transform:'translate3d(0,10px,0)'},{opacity:1,transform:'none'}],{duration:300,delay:i*16,easing:E,fill:'backwards'}))}return r};
 
 /* ---------- sheets: X, tap outside, or drag down ---------- */
@@ -1101,28 +1110,50 @@ if(VK)try{VK.overlaysContent=true}catch(e){}
 const sheetFit=f=>{if(wide())return;const h=dlg._h||(dlg._h=dlg.offsetHeight),top=innerHeight-h,vis=kTop()-top,room=kTop()-14;let up=0;if(vis<Math.min(h,230))up=Math.min(h,room)-vis;const cov=Math.max(0,h-vis-up);dlg.style.translate=up>0?`0 ${-up}px`:'';if(cov>0){dlg.style.height=h+'px';dlg.style.paddingBottom=cov+18+'px'}
  const d=dlg.getBoundingClientRect(),r=f.getBoundingClientRect(),lo=r.bottom-d.top,max=vis+up-14;if(lo>max)dlg.scrollBy({top:lo-max+6,behavior:'smooth'});else if(r.top-d.top<12)dlg.scrollBy({top:r.top-d.top-40,behavior:'smooth'})};
 const sheetFree=()=>{dlg.style.translate='';if(dlg._h){dlg.style.height=dlg.style.paddingBottom='';dlg._h=0}};window.kbFree=sheetFree;
-const show=()=>{const f=document.activeElement;if(!isF(f)||f.closest('#lock')||!coarse.matches)return;clearTimeout(kend);H.style.setProperty('--kb',K+'px');B.classList.add('kbo');if(dlg.open&&dlg.contains(f))return sheetFit(f);if(f.closest('#gsx'))return;
- const r=(f.closest('.fld,.am')||f).getBoundingClientRect(),room=f.closest('.pk-c')?210:14,lo=r.bottom+room-kTop();if(lo>0&&r.top-lo>60)scrollBy({top:lo,behavior:'smooth'});else if(lo>0||r.top<62)scrollBy({top:r.top-74,behavior:'smooth'});if(PO)requestAnimationFrame(placePop)};
-const hide=()=>{if(isF(document.activeElement)&&K)return;sheetFree();if(!B.classList.contains('kbo'))return;const st=getComputedStyle(B).paddingBottom;B.classList.remove('kbo');const m=Math.max(0,H.scrollHeight-innerHeight),y=scrollY;if(y>m+1){B.classList.add('kbo');scrollTo({top:m,behavior:'smooth'});kend=setTimeout(()=>{if(!isF(document.activeElement)||!K)B.classList.remove('kbo')},380)}};
+/* the entry bar takes 60px + 8px above the keyboard, and 10px of air over it */
+const onForm=f=>page==='form'&&!dlg.open&&!!f&&!!f.closest('#app'),SBH=78,sbOn=()=>B.classList.contains('sbk');window.sbTop=()=>page!=='form'||dlg.open?kTop():sbOn()?kTop()-SBH:Math.min(kTop(),$('#sb').getBoundingClientRect().top-10);
+const show=()=>{const f=document.activeElement;if(!isF(f)||f.closest('#lock')||!coarse.matches)return;clearTimeout(kend);H.style.setProperty('--kb',K+'px');B.classList.add('kbo');B.classList.toggle('sbk',onForm(f));if(dlg.open&&dlg.contains(f))return sheetFit(f);if(f.closest('#gsx'))return;
+ const r=(f.closest('.fld,.am')||f).getBoundingClientRect(),room=(f.closest('.pk-c')?210:14)+(sbOn()?SBH:0),lo=r.bottom+room-kTop();if(lo>0&&r.top-lo>60)scrollBy({top:lo,behavior:'smooth'});else if(lo>0||r.top<62)scrollBy({top:r.top-74,behavior:'smooth'});if(PO)requestAnimationFrame(placePop)};
+const hide=()=>{if(isF(document.activeElement)&&K)return;sheetFree();B.classList.remove('sbk');if(!B.classList.contains('kbo'))return;const st=getComputedStyle(B).paddingBottom;B.classList.remove('kbo');const m=Math.max(0,H.scrollHeight-innerHeight),y=scrollY;if(y>m+1){B.classList.add('kbo');scrollTo({top:m,behavior:'smooth'});kend=setTimeout(()=>{if(!isF(document.activeElement)||!K)B.classList.remove('kbo')},380)}};
 /* height in page pixels; 0 = closed */
 window.__kfKb=h=>{h=Math.round(h);if(h>120){if(h!==K){K=h;ls(kk(),h)}show()}else if(h<=0){K=0;hide()}};
 if(VK)VK.addEventListener('geometrychange',()=>__kfKb(VK.boundingRect.height));
 else if(vv&&!window.KFNative)vv.addEventListener('resize',()=>{if(!coarse.matches||vv.scale>1.01)return;const d=innerHeight-vv.height;if(d>120)__kfKb(d);else if(K&&d<40)__kfKb(0)});
 document.addEventListener('focusin',e=>{if(!isF(e.target)||!coarse.matches)return;clearTimeout(kt);if(dlg.contains(e.target)&&!B.classList.contains('kbo'))dlg._h=0;if(!K)K=kGuess();show();
+ /* a customer box that was off the screen when the cursor came: its list opens once the page has come to it */
+ if(e.target.closest('.pk-c')){let n=0;const t=e.target,go1=()=>{if(document.activeElement!==t||PO||t.value)return;if(t.getBoundingClientRect().top>=50)t.click();else if(++n<14)setTimeout(go1,120)};setTimeout(go1,240)}
  if(window.KFNative&&KFNative.kbHeight)[260,520].forEach(t=>setTimeout(()=>{if(document.activeElement===e.target){const h=KFNative.kbHeight();if(h>120)__kfKb(h)}},t))});
 document.addEventListener('focusout',()=>{clearTimeout(kt);kt=setTimeout(()=>{if(!isF(document.activeElement)){K=0;hide()}},140)});
 dlg.addEventListener('close',sheetFree);addEventListener('orientationchange',()=>{K=0;document.activeElement&&isF(document.activeElement)&&document.activeElement.blur()});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',e=>{if(ls('kfth'))return;H.dataset.theme=e.matches?'dark':'light';KFC.apply();metaC()});metaC();
+/* ---------- entry bar: undo, clear, close, save ---------- */
+const sbar=document.createElement('div');sbar.id='sb';sbar.innerHTML=`<i class="sb-b"></i><div class="sb-c"><div class="sb-t"><small>Raqam</small><b id="sb-v">0.00</b></div><button type="button" class="ib" id="sb-u" aria-label="Undo" title="Undo (Ctrl + Z)">${ic('undo')}</button><button type="button" class="ib" id="sb-x" aria-label="Form khali karein" title="Form khali karein">${ic('x')}</button><button type="button" class="b" id="sb-c">Close</button><button type="button" class="b p" id="save-entry">${ic('ok')}Save</button></div>`;nav.before(sbar);
+/* a tap on the bar leaves the keyboard and the cursor where they are */
+sbar.addEventListener('mousedown',e=>e.preventDefault());
+const UF=['t','cid','amt','desc','manualDesc','qs','date','notes','payMethod','payRef'],uSnap=()=>JSON.stringify(UF.map(k=>FM[k]??'')),uSet=x=>{JSON.parse(x).forEach((v,i)=>FM[UF[i]]=v);if(!FM.edit)ED=FM.date===today()?'':FM.date};
+let uId=null,uL='',u0='',uS=[],uK='',uT=0;
+/* what the form was before each change; letters typed in one go count as one step */
+const uNote=()=>{if(page!=='form'||!FM.t){uId=null;uS=[];return}if(uId!==FM.id){uId=FM.id;uS=[];uL=u0=uSnap();uK=''}else{const n=uSnap();if(n!==uL){const a=JSON.parse(uL),b=JSON.parse(n),k=UF.filter((_,i)=>JSON.stringify(a[i])!==JSON.stringify(b[i])).join(),now=Date.now();if(!(k===uK&&now-uT<1500&&/^(amt|desc,manualDesc|desc|notes|payRef)$/.test(k)))uS.push(uL);if(uS.length>60)uS.shift();uK=k;uT=now;uL=n}}sbPaint()};
+/* clear keeps udhaar/paisay, the way of paying and the chosen date; an old entry goes back to how it was saved */
+const uBlank=()=>{if(FM.edit)return u0;const a=JSON.parse(u0);a[0]=FM.t;a[6]=FM.date;a[8]=FM.payMethod;return JSON.stringify(a)};
+const sbPaint=()=>{const a=Math.round(parseFloat(FM.amt||0)*100)||0,v=$('#sb-v'),t=(a/100).toLocaleString('en-US',{minimumFractionDigits:2});v.textContent=t;v.className=t.length>9?'l':t.length>6?'m':'';if(!busy){const q=$('#save-entry');q.disabled=false;q.classList.remove('busy')}$('#sb-u').disabled=!uS.length;$('#sb-x').disabled=uSnap()===uBlank()};
+const uGo=x=>{const f=document.activeElement,id=isF(f)&&f.closest('#app')?f.id:'';uSet(x);uL=uSnap();uK='';$('#app')._h=null;draw();const n=id&&$('#'+id)||id&&($('#fa'));if(n)n.focus({preventScroll:true});sbPaint()};
+const undo=()=>{uNote();if(uS.length){tick();uGo(uS.pop())}};
+window.sbDraw=uNote;['input','change','click'].forEach(k=>document.addEventListener(k,()=>{if(page==='form')setTimeout(uNote,0)}));
+$('#sb-u').onclick=undo;$('#sb-x').onclick=()=>{uNote();const b=uBlank();if(uSnap()===b)return;uS.push(uSnap());uGo(b);toast('Form khali ho gaya',{label:'Undo',run:undo},4000)};
+$('#sb-c').onclick=()=>{const f=document.activeElement;if(isF(f))f.blur();back()};$('#save-entry').onclick=()=>saveT();
+/* saving with the keyboard open: the cursor goes straight to the next customer, so the keyboard does not close and open again */
+{const _re=resetEntry;resetEntry=function(){const k=sbOn();const r=_re.apply(this,arguments);if(k&&!dlg.open)$('#fc-search')?.focus({preventScroll:true});return r}}
 /* a new day while the app was in the background: fresh dates and day counts */
 let dd0=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==dd0){dd0=today();if(page==='form'&&FM.t&&!FM.edit&&!ED&&FM.date===FM.initialDate){FM.date=FM.initialDate=today()}draw()}});
 
 /* ---------- PC keyboard ---------- */
-const SC=[['Ctrl + F','Search kholein'],['Esc','Band karein ya wapas'],['N','Naya udhaar'],['P','Paisay milay'],['C','Naya customer'],['1 2 3 4','Khata, Customers, Reports, Settings'],['B','Notifications'],['T','Dark ya light mode'],['F','Customer dhoondein'],['Ctrl + S','Mehfooz karein'],['E','Customer tabdeel'],['S','Statement'],['?','Yeh list']];
+const SC=[['Ctrl + F','Search kholein'],['Esc','Band karein ya wapas'],['N','Naya udhaar'],['P','Paisay milay'],['C','Naya customer'],['1 2 3 4','Khata, Customers, Reports, Settings'],['B','Notifications'],['T','Dark ya light mode'],['F','Customer dhoondein'],['Ctrl + S','Mehfooz karein'],['Ctrl + Z','Undo (entry page)'],['E','Customer tabdeel'],['S','Statement'],['?','Yeh list']];
 window.kfHelp=()=>{if(!dlg.open)sheet(`${sht('Keyboard shortcuts')}<div class="pnl" style="padding-block:8px">${SC.map(([k,v])=>`<div class="sm-r"><span>${v}</span><b><kbd>${k}</kbd></b></div>`).join('')}</div>`)};
 addEventListener('keydown',e=>{if(e.isComposing||H.classList.contains('lk')||$('#lock').classList.contains('on')||PO)return;const k=e.key,K=k.length===1?k.toLowerCase():k,a=document.activeElement,t=isF(a),mod=e.ctrlKey||e.metaKey,al=e.altKey,g=gx&&gx.classList.contains('on'),stop=()=>{e.preventDefault();e.stopPropagation()};
  if((k==='Enter'||k===' ')&&a&&a.matches('[role=button]')){stop();a.click();return}
- if(mod&&!al&&(K==='f'||K==='k')){stop();if(!dlg.open)g?$('#gsi').focus():gsOpen();return}if(mod&&!al&&(K==='s'||k==='Enter')){stop();if(dlg.open){const b=dlg.querySelector('.btns .p,.b.p.w');b&&!b.disabled&&b.click()}else if(page==='form')saveT();return}
+ if(mod&&!al&&(K==='f'||K==='k')){stop();if(!dlg.open)g?$('#gsi').focus():gsOpen();return}if(mod&&!al&&K==='z'&&page==='form'&&!dlg.open&&!g){stop();undo();return}if(mod&&!al&&(K==='s'||k==='Enter')){stop();if(dlg.open){const b=dlg.querySelector('.btns .p,.b.p.w');b&&!b.disabled&&b.click()}else if(page==='form')saveT();return}
  if(k==='Escape'){const o=$('.kfa');if(o){stop();o.querySelector('button').click()}else if(g){stop();gsClose()}else if(!dlg.open){if(t)a.blur();else if(page!=='home'){stop();back()}}return}
  if(al&&k==='ArrowLeft'){stop();back();return}if(mod||al||t||dlg.open||g||$('.kfa'))return;if(k==='?'||k==='F1'){stop();kfHelp();return}if(/^[1-4]$/.test(k)){stop();tab(TABK[k-1]);return}
  const f={'/':gsOpen,h:()=>tab('home'),b:()=>go('noti'),t:()=>setDark(),c:()=>custForm(),n:()=>page==='one'?qadd(arg,'udhaar'):ne('udhaar'),u:()=>ne('udhaar'),p:()=>page==='one'?qadd(arg,'paisay'):ne('paisay'),w:()=>ne('paisay'),e:()=>page==='one'&&custForm(arg),s:()=>{if(page==='one'){FM.rc=arg;go('rep')}},f:()=>{const i=$('#qs')||$('#fc-search')||$('#rc-search');i&&i.focus()}}[K];if(f){stop();f()}},true);
